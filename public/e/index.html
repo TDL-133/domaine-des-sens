@@ -317,9 +317,9 @@ body.flat{overflow:auto}
 .brand-tree{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px}
 .brand-tree .brand-mark{width:auto;height:38px;max-width:none;filter:brightness(0) invert(1)}
 .on-light .brand-tree .brand-mark{filter:none}
-.tree-divider{display:flex;align-items:center;justify-content:center;gap:18px;height:72px;padding:0 var(--gutter);background:var(--black);color:var(--bone)}
-.tree-divider::before,.tree-divider::after{content:"";width:min(120px,18vw);height:1px;background:currentColor;opacity:.22}
-.tree-divider img{width:auto;height:28px;opacity:.62;filter:brightness(0) invert(1)}
+.tree-divider{display:flex;align-items:center;justify-content:center;height:72px;padding:0 var(--gutter);background:var(--black);color:var(--bone)}
+.tree-divider img{width:auto;height:28px;opacity:1;filter:brightness(0) invert(1)}
+.end-tree{transform-origin:50% 100%}
 .foot-brand .foot-tree{width:auto;height:32px;margin-bottom:12px;opacity:.72}
 /* Flux naturel — quatre sections, sans scène fixe ni interception du défilement. */
 .scene{position:relative;inset:auto;height:auto;min-height:0;visibility:visible;overflow:hidden}
@@ -339,7 +339,15 @@ body.flat{overflow:auto}
 .panel h2{font-size:clamp(36px,3.5vw,48px);text-wrap:balance}
 .shop-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px}
 .shop-links .more{margin:0}
-.s-dom{display:flex;align-items:center;padding:120px var(--gutter);background:var(--black)}
+.oil-note{color:var(--d2);line-height:1.65;max-width:38ch}
+.shop-cta{margin-top:0}
+.s-gallery{position:relative;padding:0;background:var(--black)}
+.gallery-head{position:absolute;z-index:2;top:40px;left:var(--gutter);right:var(--gutter);text-align:center;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.75)}
+.gallery-head h2{font-size:clamp(40px,5vw,64px);letter-spacing:-.02em;text-wrap:balance}
+.gallery-item{position:relative;height:100vh;height:100svh;overflow:hidden}
+.gallery-item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,9,.42),transparent 30%);pointer-events:none}
+.gallery-item img{width:100%;height:100%;object-fit:cover}
+.s-dom{display:flex;align-items:center;min-height:80vh;min-height:80svh;padding:120px var(--gutter);background:var(--black)}
 .s-dom .shade{background:linear-gradient(90deg,rgba(12,11,9,.94),rgba(12,11,9,.62) 55%,rgba(12,11,9,.18))}
 .s-dom .txt{position:relative;inset:auto;transform:none;z-index:1;max-width:var(--reading-max)}
 .s-dom h2{font-size:clamp(40px,5vw,64px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance;margin-bottom:28px}
@@ -377,6 +385,9 @@ body.flat{overflow:auto}
   .s-dom{padding:96px 24px}
   .s-dom .txt{position:relative;inset:auto;transform:none;max-width:var(--reading-max)}
   .s-dom .facts{gap:24px;margin-top:32px}
+  .s-gallery{padding:0}
+  .gallery-head{top:32px;left:20px;right:20px}
+  .gallery-item{height:100svh}
   .s-come{padding-top:88px}
   .s-come .giant{font-size:clamp(56px,15vw,128px);margin-top:32px}
   .s-come .come-row{grid-template-columns:1fr;padding:48px 24px;gap:28px}
@@ -411,6 +422,7 @@ body.flat{overflow:auto}
   <a href="#accueil" aria-current="location">Eygalières</a>
   <a href="#huile">L'huile</a>
   <a href="#domaine">Le domaine</a>
+  <a href="#galerie">Images</a>
   <a href="#contact">Contact</a>
 </nav>
 <main id="scenes">
@@ -419,9 +431,8 @@ body.flat{overflow:auto}
     <div class="home-logo" id="homeLogo" aria-hidden="true"></div>
     <div class="home-content">
       <h1 id="home-title">Huile d'olive du Domaine des Sens</h1>
-      <p class="home-subtitle">Récoltée sur nos terres d'Eygalières, au pied des Alpilles. AOP bio, pressée au moulin.</p>
+      <p class="home-subtitle">Eygalières, au pied des Alpilles.</p>
       <a class="hero-cta btn-glass glass" href="#huile">Découvrir l'huile</a>
-      <span class="home-place">Eygalières, Alpilles</span>
     </div>
   </section>
   <div class="tree-divider" aria-hidden="true"><img src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
@@ -429,27 +440,12 @@ body.flat{overflow:auto}
     <div class="bg"><img src="/e/img/9110b5ec-966b-4cea-8888-afd0d970410a-scaled.webp" alt="" aria-hidden="true" loading="lazy"></div>
     <div class="wrap">
       <div class="stage a" id="stage">
-        <div class="tilt" id="tilt">
-          <img class="on" data-f="0" src="/e/img/bouteille-grande-768x768.webp" alt="Bouteille d'huile d'olive, 50 cl" loading="lazy">
-          <img data-f="1" src="/e/img/bouteille-petite-768x768.webp" alt="Bouteille d'huile d'olive, 25 cl" loading="lazy">
-          <img data-f="2" src="/e/img/bidon-grand-768x768.webp" alt="Bidon d'huile d'olive, 2 L" loading="lazy">
-        </div>
+        <div class="tilt" id="tilt"><img class="on" src="/e/img/trio.webp" alt="Les huiles du Domaine des Sens" loading="lazy"></div>
       </div>
       <div class="panel glass a">
-        <h2 id="huile-title">L'olive et son huile</h2>
-        <p class="lead">AOP bio, récoltée sur nos terres d'Eygalières et pressée au moulin.</p>
-        <div class="formats" role="radiogroup" aria-label="Format">
-          <button class="fmt" type="button" role="radio" aria-checked="false" tabindex="-1" data-i="1" data-name="Huile d'olive · 25 cl" data-price="11" data-use="Pour goûter, ou pour offrir" data-img="/e/img/bouteille-petite-768x768.webp"><b>25 cl</b><span>11 €</span></button>
-          <button class="fmt" type="button" role="radio" aria-checked="true" tabindex="0" data-i="0" data-name="Huile d'olive · 50 cl" data-price="20" data-use="Pour la table, en filet au moment de servir" data-img="/e/img/bouteille-grande-768x768.webp"><b>50 cl</b><span>20 €</span></button>
-          <button class="fmt" type="button" role="radio" aria-checked="false" tabindex="-1" data-i="2" data-name="Bidon d'huile d'olive · 2 L" data-price="69" data-use="Pour cuisiner tous les jours" data-img="/e/img/bidon-grand-768x768.webp"><b>2 L</b><span>69 €</span></button>
-        </div>
-        <p class="use" id="use">Pour la table, en filet au moment de servir</p>
-        <div class="buy">
-          <div class="qty"><button type="button" id="qm" aria-label="Retirer un" disabled>−</button><span id="q" aria-live="polite">1</span><button type="button" id="qp" aria-label="Ajouter un">+</button></div>
-          <button class="add" type="button" id="add"><span>Ajouter au panier</span><span class="pr" id="pr">20 €</span></button>
-        </div>
-        <div class="assur"><span>Option cadeau avec un mot écrit à la main</span><span>Commande par e-mail uniquement. Aucun paiement sur ce site.</span></div>
-        <div class="shop-links"><a class="more u-line" href="/e/boutique/">Voir les formats</a></div>
+        <h2 class="sr-only" id="huile-title">L'olive et son huile</h2>
+        <p class="lead">AOP bio, récoltée à Eygalières et pressée au moulin.</p>
+        <div class="shop-links"><a class="shop-cta btn-glass glass" href="/e/boutique/">Découvrir nos huiles</a></div>
       </div>
     </div>
   </section>
@@ -458,13 +454,22 @@ body.flat{overflow:auto}
     <div class="bg"><img src="/e/img/249b1258-fb8a-495f-b7dd-62ab31fa986e-2048x1901.webp" alt="La bergerie du domaine" loading="lazy"></div>
     <div class="shade"></div>
     <div class="txt">
-      <h2 class="sp" id="domaine-title">Trente hectares au pied des Alpilles</h2>
-      <p class="a">Une bergerie entourée d'oliviers, d'amandiers et de vignes, à Eygalières. Un coup de cœur de 2020, devenu une ferme familiale.</p>
-      <div class="facts a"><div><b>2020</b><span>Acquisition du domaine</span></div><div><b>Nov. 2023</b><span>Première huile en bouteille</span></div></div>
-      <div class="dom-links"><a class="more u-line a" href="/e/domaine/">Toute l'histoire</a><a class="more u-line a" href="/e/cultures/">Découvrir les cultures</a></div>
+      <h2 class="sr-only" id="domaine-title">Le domaine</h2>
+      <div class="facts a"><div><b>2020</b><span>Acquisition</span></div><div><b>Nov. 2023</b><span>Première huile en bouteille</span></div></div>
+      <div class="dom-links"><a class="more u-line a" href="/e/domaine/">Toute l'histoire</a></div>
     </div>
   </section>
   <div class="tree-divider" aria-hidden="true"><img src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
+  <section class="scene s-gallery" id="galerie" aria-labelledby="galerie-title">
+    <div class="gallery-head"><h2 class="sp" id="galerie-title">Le domaine en images</h2></div>
+    <div class="gallery-grid">
+      <figure class="gallery-item a"><img src="/e/img/IMG_7651-scaled.webp" alt="La bergerie au milieu des jeunes arbres du domaine" loading="lazy"></figure>
+      <figure class="gallery-item a"><img src="/e/img/scions.webp" alt="Scions d'amandiers du domaine" loading="lazy"></figure>
+      <figure class="gallery-item a"><img src="/e/img/panneau.webp" alt="Le panneau en bois du Domaine des Sens" loading="lazy"></figure>
+      <figure class="gallery-item a"><img src="/e/img/vignes.webp" alt="Les vignes du domaine" loading="lazy"></figure>
+    </div>
+  </section>
+  <div class="tree-divider" aria-hidden="true"><img class="end-tree" src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
   <section class="scene s-come" id="contact" aria-labelledby="contact-title">
     <h2 class="contact-title" id="contact-title">Contact et accès</h2>
     <a class="giant" id="giant" href="/e/venir/">Eygalières</a>
@@ -581,7 +586,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.set(himg, { scale: 1 });
     gsap.set(homeLogo, { opacity: 0 });
     let introStarted = false;
-    const sequenceFallback = setTimeout(finishIntro, 5000);
+    const sequenceFallback = setTimeout(finishIntro, 6500);
     const openPhoto = () => {
       if (introDone) return;
       gsap.to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'power2.inOut', onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } });
@@ -601,15 +606,22 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!L) { simpleIntro(); return; }
       introStarted = true;
       gsap.set(homeLogo, { opacity: 1 });
-      Promise.resolve().then(() => { L.hideAll(); return L.play({ speed: 2 }); })
+      Promise.resolve().then(() => { L.hideAll(); return L.play({ speed: 1.2 }); })
         .then(() => { if (!introDone) openPhoto(); }, () => { if (!introDone) openPhoto(); });
     });
   }
 
   if (!reduce && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
-    const revealItems = $$('.a,.sp');
+    const revealItems = $$('.a,.sp'), endTree = $('.end-tree');
     gsap.set(revealItems, { opacity: 0, y: 28 });
+    gsap.set(endTree, { opacity: 0, scale: .92 });
+    ScrollTrigger.create({
+      trigger: endTree,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => gsap.to(endTree, { opacity: 1, scale: 1, duration: 1.2, ease: 'power2.out', clearProps: 'transform,opacity' })
+    });
     ScrollTrigger.batch(revealItems, {
       start: 'top 78%',
       once: true,
@@ -618,39 +630,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   updateChrome();
 
-  /* Configurateur : radios roving tabindex, quantité et prix. */
-  const Cart = window.DDSCart;
-  let fmtCur = $('.fmt[aria-checked="true"]'), q = 1;
-  const formats = $$('.fmt'), imgs = $$('#tilt img'), price = $('#pr'), use = $('#use');
-  const fmt = n => Cart ? Cart.formatPrice(n) : `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n)} €`;
-  const showPrice = () => {
-    const to = +fmtCur.dataset.price * q;
-    if (!window.gsap || reduce) { price.textContent = fmt(to); return; }
-    const o = { v: parseFloat(price.textContent.replace(/\s/g, '')) || 0 };
-    gsap.to(o, { v: to, duration: .5, ease: 'power2.out', onUpdate: () => price.textContent = fmt(Math.round(o.v)) });
-  };
-  const selectFormat = (b, focus = false) => {
-    fmtCur = b;
-    formats.forEach(r => { const selected = r === b; r.setAttribute('aria-checked', String(selected)); r.tabIndex = selected ? 0 : -1; });
-    imgs.forEach(i => i.classList.toggle('on', i.dataset.f === b.dataset.i)); use.textContent = b.dataset.use;
-    if (window.gsap && !reduce) gsap.fromTo(use, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out' });
-    showPrice(); if (focus) b.focus();
-  };
-  formats.forEach((b, index) => {
-    b.addEventListener('click', () => selectFormat(b));
-    b.addEventListener('keydown', e => {
-      let nextIndex = null;
-      if (['ArrowRight', 'ArrowDown'].includes(e.key)) nextIndex = (index + 1) % formats.length;
-      if (['ArrowLeft', 'ArrowUp'].includes(e.key)) nextIndex = (index - 1 + formats.length) % formats.length;
-      if (e.key === 'Home') nextIndex = 0;
-      if (e.key === 'End') nextIndex = formats.length - 1;
-      if (nextIndex !== null) { e.preventDefault(); selectFormat(formats[nextIndex], true); }
-    });
-  });
-  const updateQuantity = () => { $('#q').textContent = q; $('#qm').disabled = q === 1; showPrice(); };
-  $('#qm').addEventListener('click', () => { if (q > 1) { q--; updateQuantity(); } });
-  $('#qp').addEventListener('click', () => { q++; updateQuantity(); });
   /* Tiroir panier : DDSCart fournit uniquement les opérations pures. */
+  const Cart = window.DDSCart;
+  const fmt = n => Cart ? Cart.formatPrice(n) : `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n)} €`;
   const cart = {}, drawer = $('#cart-drawer');
   const KEY = 'dds-e-cart';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -689,10 +671,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const showToast = () => {
     clearTimeout(toastTimer); toast.hidden = false; toast.classList.add('on'); scheduleToast();
   };
-  $('#add').addEventListener('click', () => {
-    if (!Cart) { openCart(); return; }
-    Cart.addItem(cart, { name: fmtCur.dataset.name, img: fmtCur.dataset.img, p: +fmtCur.dataset.price }, q); render(); openCart();
-  });
   $('#lines').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !Cart) return; const k = b.dataset.inc || b.dataset.dec; Cart.changeQuantity(cart, k, b.dataset.inc ? 1 : -1); render(); });
   $$('[data-open-cart]').forEach(b => b.addEventListener('click', openCart));
   $$('[data-close-cart]').forEach(b => b.addEventListener('click', closeCart));
