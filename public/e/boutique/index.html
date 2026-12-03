@@ -483,6 +483,16 @@ main{padding-top:96px}
   .corners{height:72px}
   .brand-tree{height:52px}
 }
+/* ===== Brief 14 : entrée lente + header Black + hover arbre ===== */
+.entry-veil{position:fixed;inset:0;background:var(--black);z-index:9998;pointer-events:none}
+.mo .rv{transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.main-nav{font-size:20px}
+.main-nav a{font-weight:800}
+.brand-tree{transition:transform .3s var(--ease)}
+@media (prefers-reduced-motion:no-preference){
+  .brand:hover .brand-tree,.brand:focus-visible .brand-tree{transform:scale(1.06)}
+}
+@media (max-width:900px){.main-nav{font-size:12px}}
 </style>
 </head>
 <body>
@@ -545,7 +555,6 @@ main{padding-top:96px}
     </div>
 
     <div class="order-bar rv">
-      <p class="order-note"><strong>Commande par e-mail uniquement.</strong> Aucun paiement sur ce site.</p>
       <a class="see-cart u-line" href="#cart-drawer" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Voir le panier</a>
     </div>
     <noscript><p class="noscript-note">Sans JavaScript, commandez directement par e-mail : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a>.</p></noscript>
@@ -713,9 +722,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!reduce && window.gsap && window.ScrollTrigger) {
     document.documentElement.classList.add('mo');
     gsap.registerPlugin(ScrollTrigger);
+    /* Entrée lente (brief 14) : voile noir fondu ~700 ms puis cartes en stagger ~1,2 s */
+    const veil = document.createElement('div');
+    veil.className = 'entry-veil';
+    document.body.appendChild(veil);
+    gsap.to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() });
     gsap.utils.toArray('.rv').forEach(el => {
       const group = [...el.parentElement.children].filter(c => c.classList.contains('rv'));
-      el.style.transitionDelay = Math.min(group.indexOf(el) * 80, 240) + 'ms';
+      el.style.transitionDelay = Math.min(group.indexOf(el) * 120, 360) + 'ms';
       ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') });
     });
   }

@@ -170,6 +170,14 @@ main{padding-top:96px}
   .legal-body h2{font-size:30px}
   .foot-cols{grid-template-columns:1fr;gap:24px}
 }
+/* ===== Brief 14 : header Black + hover arbre ===== */
+.main-nav{font-size:20px}
+.main-nav a{font-weight:800}
+.brand-tree{transition:transform .3s var(--ease)}
+@media (prefers-reduced-motion:no-preference){
+  .brand:hover .brand-tree,.brand:focus-visible .brand-tree{transform:scale(1.06)}
+}
+@media (max-width:900px){.main-nav{font-size:12px}}
 </style>
 </head>
 <body>

@@ -150,7 +150,7 @@ test('accueil douceur — évocation huile sans configurateur ni CTA, galerie, a
   const huile = html.match(/<section[^>]*id="huile"[\s\S]*?<\/section>/);
   assert.ok(huile, 'section #huile présente');
   assert.match(huile[0], /<img\b[^>]*>/, 'évocation huile avec photo');
-  assert.doesNotMatch(huile[0], /Découvrir nos huiles/, 'plus de CTA huile sur la landing');
+  assert.match(huile[0], /href="\/e\/boutique\/"/, 'CTA dans le cadre #huile vers /e/boutique/ (brief 14)');
   assert.doesNotMatch(huile[0], /AOP/, 'plus de phrase AOP dans #huile');
   const glassCount = (huile[0].match(/class="[^"]*\bglass\b[^"]*"/g) || []).length;
   assert.equal(glassCount, 1, 'un seul cadre glass dans #huile');
@@ -272,14 +272,33 @@ test('5 pages intérieures — arbre au header (nom accessible, ~38 px) et petit
   }
 });
 
-test('cultures — gravures dévoilées au masque clip-path 900 ms + textes décalés, mouvement réduit sans animation', () => {
+test('cultures — gravures dévoilées au masque clip-path 1,8 s + textes décalés, mouvement réduit sans animation', () => {
   const html = read('cultures/index.html');
   assert.match(html, /\.mo \.culture-art\{opacity:0;clip-path:inset\(0 0 100% 0\)/);
-  assert.match(html, /transition:opacity \.9s var\(--ease\),clip-path \.9s var\(--ease\)/);
+  assert.match(html, /transition:opacity 1\.8s var\(--ease\),clip-path 1\.8s var\(--ease\)/);
   assert.match(html, /\.mo \.culture-art\.in\{opacity:1;clip-path:inset\(0 0 0 0\)\}/);
-  assert.match(html, /\.mo \.culture-copy\{transition-delay:\.15s\}/);
+  assert.match(html, /\.mo \.culture-copy\{transition-delay:\.3s\}/);
   /* sans JS / reduced-motion : pas de .mo, donc gravures visibles sans masque */
   assert.match(html, /prefers-reduced-motion: reduce\)'\)\.matches \|\| !window\.gsap/);
+});
+
+test('5 pages — header Black (liens ×1.5, font-weight 800) + hover arbre scale 1.06', () => {
+  for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
+    const html = read(rel);
+    assert.match(html, /\.main-nav\{font-size:20px\}/, `${rel}: liens ×1.5 (20 px)`);
+    assert.match(html, /\.main-nav a\{font-weight:800\}/, `${rel}: font-weight 800`);
+    assert.match(html, /\.brand:hover \.brand-tree,\.brand:focus-visible \.brand-tree\{transform:scale\(1\.06\)\}/, `${rel}: hover arbre scale 1.06`);
+  }
+});
+
+test('boutique — phrase commande retirée de la grille, bouton mailto + toast conservés', () => {
+  const html = read('boutique/index.html');
+  const orderBar = html.match(/<div class="order-bar rv">[\s\S]*?<\/div>/);
+  assert.ok(orderBar, 'order-bar présent');
+  assert.doesNotMatch(orderBar[0], /Commande par e-mail uniquement/, 'phrase commande retirée de la grille');
+  assert.match(orderBar[0], /Voir le panier/);
+  assert.match(html, /id="checkout">Préparer un e-mail</, 'bouton Préparer un e-mail conservé');
+  assert.match(html, /Brouillon d'e-mail ouvert — envoyez-le vous-même/, 'toast honnêteté conservé');
 });
 
 /* ---------- Venir (Qwen) ---------- */

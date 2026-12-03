@@ -135,12 +135,12 @@ async function trapMailto(page) {
         assert.ok(yUp < yDown - 200, 'le défilement natif remonte librement');
         checks.push('wheel bas/haut successifs déplacent la page sans verrou de scène');
 
-        /* Huile = évocation SANS configurateur NI CTA (brief 13) : photo + un seul cadre glass */
+        /* Huile = évocation SANS configurateur (brief 14) : photo + CTA dans le cadre glass unique */
         assert.equal(await page.locator('#huile .fmt, #huile #add, #huile #q').count(), 0, 'plus de configurateur dans #huile');
         assert.equal(await page.locator('#huile img').count() >= 1, true, 'évocation huile avec photo');
-        assert.equal(await page.locator('#huile a[href="/e/boutique/"]').count(), 0, 'plus de CTA huile sur la landing');
+        assert.equal(await page.locator('#huile a[href="/e/boutique/"]').count() >= 1, true, 'CTA dans le cadre #huile vers /e/boutique/');
         assert.equal(await page.locator('#huile .glass').count(), 1, 'un seul cadre glass dans #huile');
-        checks.push('huile = évocation photo, sans configurateur ni CTA, un seul cadre glass');
+        checks.push('huile = évocation photo + CTA dans le cadre glass unique, sans configurateur');
 
         /* Galerie sobre « Le domaine en images » : au moins 3 photos avec alt fidèles */
         const galleryHeading = page.locator('h2:has-text("Le domaine en images"), h3:has-text("Le domaine en images")');
@@ -180,7 +180,11 @@ async function trapMailto(page) {
         assert.deepEqual(errors, []);
         checks.push('assets locaux, zéro erreur console/HTTP, axe clean');
 
-        /* (brief 13 : plus de CTA huile sur la landing — la boutique est atteinte via le header) */
+        /* (brief 14 : le CTA huile est dans le cadre #huile — testé ci-dessous) */
+        await page.locator('#huile a[href="/e/boutique/"]').first().click();
+        await page.waitForURL('**/e/boutique/', { timeout: 8000 });
+        assert.match(page.url(), /\/e\/boutique\/$/, 'le CTA huile navigue vers /e/boutique/');
+        checks.push('CTA huile (cadre) → /e/boutique/');
       } finally { await context.close(); }
     });
 
@@ -377,14 +381,14 @@ async function trapMailto(page) {
         assert.equal(await page.locator('noscript a[href="mailto:contact@ledomainedessens.fr"]').count() >= 1, true);
         await page.goto(`${ORIGIN}/e/boutique/`);
         assert.equal(await page.locator('.card[data-format]').count(), 3, 'les 3 formats restent lisibles sans JS');
-        assert.match(await page.locator('main').textContent(), /Commande par e-mail uniquement/);
+        assert.equal(await page.locator('#checkout').count(), 1, 'bouton Préparer un e-mail présent (phrase commande retirée de la grille, brief 14)');
         assert.equal(await page.locator('noscript a[href="mailto:contact@ledomainedessens.fr"]').count() >= 1, true);
         await page.goto(base);
         const h1 = await page.locator('h1').count();
         assert.equal(h1, 1, 'accueil : un h1 lisible sans JS');
         assert.equal(await page.locator('#huile img').count() >= 1, true, 'évocation huile lisible sans JS');
         assert.match(await page.locator('body').textContent(), /Le domaine en images/, 'galerie lisible sans JS');
-        checks.push('sans JS : venir formulaire caché + mailto direct, boutique 3 formats + note e-mail, accueil évocation + galerie lisibles');
+        checks.push('sans JS : venir formulaire caché + mailto direct, boutique 3 formats + bouton e-mail, accueil évocation + galerie lisibles');
       } finally { await context.close(); }
     });
 

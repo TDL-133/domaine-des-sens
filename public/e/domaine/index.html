@@ -160,9 +160,9 @@ main{padding-top:0}
 .fmt{border-radius:2px}
 .manifeste h1{font-size:clamp(56px,4.5vw,64px)}
 .section-head h2{font-size:clamp(42px,3.5vw,48px)}
-.mo .rv{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.mo .rv{opacity:0;transform:translateY(16px);transition:opacity 1.5s var(--ease),transform 1.5s var(--ease)}
 .mo .rv.in{opacity:1;transform:none}
-.mo .rv-img{opacity:0;transition:opacity .8s var(--ease)}
+.mo .rv-img{opacity:0;transition:opacity 1.5s var(--ease)}
 .mo .rv-img.in{opacity:1}
 .foot{display:grid;grid-template-columns:1fr;gap:32px;padding:64px var(--gutter) 48px}
 .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 32px}
@@ -191,6 +191,15 @@ main{padding-top:0}
   .event-copy{padding:64px 24px}
   .foot-cols{grid-template-columns:1fr;gap:24px}
 }
+/* ===== Brief 14 : entrée lente + header Black + hover arbre ===== */
+.entry-veil{position:fixed;inset:0;background:var(--black);z-index:9998;pointer-events:none}
+.main-nav{font-size:20px}
+.main-nav a{font-weight:800}
+.brand-tree{transition:transform .3s var(--ease)}
+@media (prefers-reduced-motion:no-preference){
+  .brand:hover .brand-tree,.brand:focus-visible .brand-tree{transform:scale(1.06)}
+}
+@media (max-width:900px){.main-nav{font-size:12px}}
 </style>
 </head>
 <body>
@@ -287,9 +296,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !window.ScrollTrigger) return;
   document.documentElement.classList.add('mo');
   gsap.registerPlugin(ScrollTrigger);
+  /* Entrée lente (brief 14) : voile noir fondu ~700 ms puis révélations ~1,5 s stagger */
+  const veil = document.createElement('div');
+  veil.className = 'entry-veil';
+  document.body.appendChild(veil);
+  gsap.to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() });
   $$('.rv, .rv-img').forEach(el => {
     const group = [...el.parentElement.children].filter(c => c.classList.contains('rv') || c.classList.contains('rv-img'));
-    el.style.transitionDelay = Math.min(group.indexOf(el) * 80, 240) + 'ms';
+    el.style.transitionDelay = Math.min(group.indexOf(el) * 120, 360) + 'ms';
     ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') });
   });
 });
