@@ -114,16 +114,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
 .m>.i{display:inline-block;will-change:transform}
 .corners{position:fixed;inset:0 0 auto;z-index:var(--z-corners);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;height:88px;padding:0 32px;color:var(--bone);mix-blend-mode:normal;background:transparent;text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none;transition:opacity var(--duration-fade) var(--ease),background-color .3s,color .3s}
-.header-solid .corners{background:var(--black);text-shadow:none}
-.header-solid.on-light .corners{background:var(--paper);color:var(--ink);text-shadow:none}
+.header-solid .corners{background:rgba(12,11,9,.45);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid rgba(239,233,221,.16);text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.header-solid.on-light .corners{background:rgba(244,239,230,.82);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line);color:var(--ink);text-shadow:none}
 .corners>*{pointer-events:auto}
 .brand{font:500 var(--text-brand)/1 var(--serif);white-space:nowrap}.brand-short{display:none}
 .menu-toggle{display:none;min-height:44px;padding:0 12px;text-transform:uppercase;font-size:12px;font-weight:500;letter-spacing:.08em}
-.site-nav{justify-self:center;display:flex;align-items:center;gap:24px;font-size:19.5px;font-weight:800}
+.site-nav{justify-self:center;display:flex;align-items:center;gap:24px;font-size:19.5px;font-weight:500}
 .site-nav a{padding:8px 0;white-space:nowrap}
 .site-nav a[aria-current="page"]::after{transform:scaleX(1)}
-.cart-btn{font-size:19.5px;font-weight:800;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:8px 0}
-.cart-btn b{font-weight:800;font-variant-numeric:tabular-nums;display:inline-block;transition:transform var(--duration-fast) var(--ease)}
+.cart-btn{font-size:19.5px;font-weight:500;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:8px 0}
+.cart-btn b{font-weight:600;font-variant-numeric:tabular-nums;display:inline-block;transition:transform var(--duration-fast) var(--ease)}
 .cart-btn.bump b{transform:scale(1.7)}
 .u-line{position:relative}
 .u-line::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .2s var(--ease)}
@@ -270,7 +270,7 @@ body.flat{overflow:auto}
   .brand{font-size:18px}.brand-full{display:none}.brand-short{display:inline}
   .menu-toggle{display:inline-flex;align-items:center;justify-content:center;grid-column:2;grid-row:1;justify-self:end}
   .cart-btn{grid-column:3;grid-row:1}
-  .site-nav{position:fixed;top:72px;left:0;right:0;display:none;grid-template-columns:repeat(2,1fr);gap:0;padding:12px 16px 20px;background:var(--black);color:var(--bone);font-size:19.5px;font-weight:800;box-shadow:var(--glass-shadow)}
+  .site-nav{position:fixed;top:72px;left:0;right:0;display:none;grid-template-columns:repeat(2,1fr);gap:0;padding:12px 16px 20px;background:var(--black);color:var(--bone);font-size:19.5px;font-weight:500;box-shadow:var(--glass-shadow)}
   .menu-open .site-nav{display:grid}.menu-open .corners{background:var(--black);text-shadow:none}
   .on-light .site-nav,.menu-open.on-light .corners{background:var(--paper);color:var(--ink)}
   .site-nav a{display:flex;align-items:center;min-height:44px;padding:0 12px}
@@ -307,7 +307,7 @@ body.flat{overflow:auto}
   .btn-glass{height:48px;margin-top:8px;padding:0 16px}.foot-logo{display:none}.foot{padding:16px 20px 20px;font-size:13px;gap:8px 16px}
 }
 /* Fil conducteur arbre — signe principal, séparations sobres. */
-.brand-tree{display:inline-flex;align-items:center;justify-content:center;width:80px;height:88px}
+.brand-tree{display:inline-flex;align-items:center;justify-content:center;width:80px;height:88px;margin-left:16px;padding-top:6px}
 .brand-tree .brand-mark{width:auto;height:76px;max-width:none;filter:brightness(0) invert(1);transform-origin:50% 100%;transition:transform .35s var(--ease)}
 .brand-tree:hover .brand-mark,.brand-tree:focus-visible .brand-mark{transform:scale(1.06)}
 .on-light .brand-tree .brand-mark{filter:none}
@@ -352,7 +352,7 @@ body.flat{overflow:auto}
 .dom-links .more{margin-top:24px;font-style:italic}
 .s-come{display:block;padding:112px 0 0;background:var(--black)}
 .contact-title{padding:0 var(--gutter);font-size:clamp(42px,6vw,80px);letter-spacing:-.02em;text-align:center;text-wrap:balance}
-.s-come .giant{margin-top:48px;font-size:clamp(11.2px,3vw,57.6px)}
+.s-come .giant{margin-top:48px;font-size:clamp(3.36px,.9vw,17.28px)}
 .s-come .come-row{padding:56px var(--gutter) 64px;margin-top:48px}
 .s-come .btn-glass{border:1px solid var(--line-d)}
 .s-come .btn-glass:hover{background:var(--bone);color:var(--ink)}
@@ -368,7 +368,7 @@ body.flat{overflow:auto}
 .foot .copy{border-top:1px solid var(--line);padding-top:24px;font-size:13px}
 @media (max-width:900px){
   html{scroll-padding-top:72px}
-  .brand-tree{width:60px;height:72px}
+  .brand-tree{width:60px;height:72px;margin-left:8px;padding-top:8px}
   .brand-tree .brand-mark{height:56px}
   .home-content{padding:112px 24px 104px}
   .home-content h1{font-size:clamp(46px,12vw,72px)}
@@ -384,7 +384,7 @@ body.flat{overflow:auto}
   .gallery-head{top:32px;left:20px;right:20px}
   .gallery-item{height:100svh}
   .s-come{padding-top:88px}
-  .s-come .giant{font-size:clamp(11.2px,3vw,25.6px);margin-top:32px}
+  .s-come .giant{font-size:clamp(3.36px,.9vw,7.68px);margin-top:32px}
   .s-come .come-row{grid-template-columns:1fr;padding:48px 24px;gap:28px}
   .foot{padding:56px 24px 88px}
   .foot-cols{grid-template-columns:1fr;gap:24px}
