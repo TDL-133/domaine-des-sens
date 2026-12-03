@@ -440,6 +440,49 @@ main{padding-top:64px}
   .panel h2{font-size:30px}
   .foot-cols{grid-template-columns:1fr;gap:24px}
 }
+/* ===== Brief 13 : habillage NOIR — couleurs/fonds/bordures uniquement, structure inchangée =====
+   Fond --black, textes bone/d2, cartes sombres relevées, primaires inversés (bone sur noir).
+   Le tiroir panier reste clair (papier/encre) pour la lisibilité ; overrides scopés au main. */
+body{background:var(--black);color:var(--bone)}
+main{padding-top:96px}
+.corners{height:96px;color:var(--bone);background:linear-gradient(180deg,rgba(12,11,9,.85),rgba(12,11,9,.25))}
+.corners.scrolled{background:var(--black);color:var(--bone);border-bottom:1px solid var(--line-d)}
+.main-nav a{color:var(--d2)}
+.main-nav a:hover,.main-nav a[aria-current="page"]{color:var(--bone)}
+.cart-btn{color:var(--bone)}
+.brand-tree{height:76px;filter:brightness(0) invert(1)}
+.foot-tree{filter:brightness(0) invert(1)}
+.kick{color:var(--d2)}
+.shop-head h1{color:var(--bone)}
+.shop-head .lead,.shop-head .more{color:var(--d2)}
+.card{background:#16140f;border-color:var(--line-d)}
+.card:hover{box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.card figure{background:var(--black)}
+.card-head h2,.card-head .price,.card .product{color:var(--bone)}
+.card .use{color:var(--d2)}
+.card-buy .qty{border-color:var(--line-d)}
+.card-buy .qty button,.card-buy .qty span{color:var(--bone)}
+.add{background:var(--bone);color:var(--black);border-color:var(--bone)}
+.add:hover{background:var(--black);color:var(--bone)}
+.confirm{color:var(--bone)}
+.order-bar{border-top-color:var(--line-d)}
+.order-bar .order-note{color:var(--d2)}
+.order-bar .order-note strong{color:var(--bone)}
+.see-cart{color:var(--bone)}
+.usages h2,.usages-list b{color:var(--bone)}
+.usages-list span{color:var(--d2)}
+.noscript-note{color:var(--d2)}
+.foot{border-top-color:var(--line-d);color:var(--d2)}
+.foot a:hover{color:var(--bone)}
+.foot-brand .brand{color:var(--bone)}
+.foot-cols{border-top-color:var(--line-d)}
+.foot-cols .lbl{color:var(--d2)}
+.foot .copy{border-top-color:var(--line-d)}
+@media (max-width:900px){
+  main{padding-top:72px}
+  .corners{height:72px}
+  .brand-tree{height:52px}
+}
 </style>
 </head>
 <body>

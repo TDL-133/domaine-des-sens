@@ -125,8 +125,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}body.c
 :root{--olive:#55592b;--duration-instant:.2s;--duration-fast:.2s;--duration-ui:.3s;--duration-base:.3s;--duration-leave:.3s;--duration-drawer:.3s;--duration-fade:.3s;--duration-reveal:.3s;--duration-enter:.3s;--duration-image:.3s;--duration-zoom:.2s}
 body{line-height:1.5}
 .u-line::after{background:var(--olive)}
-main{padding-top:64px}
-.corners{height:64px;padding:0 32px;flex-wrap:nowrap;background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink);transition:background-color .3s var(--ease),color .3s var(--ease)}
+main{padding-top:96px}
+.corners{height:96px;padding:0 32px;flex-wrap:nowrap;background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink);transition:background-color .3s var(--ease),color .3s var(--ease)}
 .corners.scrolled{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line)}
 .main-nav{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
 .main-nav::-webkit-scrollbar{display:none}
@@ -147,7 +147,7 @@ main{padding-top:64px}
 .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 32px}
 .foot-brand .brand{font:500 20px/1.2 var(--serif)}
 /* Brief 11 : arbre fil conducteur — header ~38 px + pied discret (fond clair : arbre noir) */
-.brand-tree{height:38px;width:auto;display:block}
+.brand-tree{height:76px;width:auto;display:block}
 .corners .brand{padding:0;display:inline-flex;align-items:center}
 .foot-tree{height:40px;width:auto;display:block;margin-bottom:12px}
 .foot address{margin-top:8px}
@@ -157,12 +157,13 @@ main{padding-top:64px}
 .foot-cols a,.foot-cols button{display:inline-block;padding:12px 0;font-size:14px}
 .foot .copy{border-top:1px solid var(--line);padding-top:24px;font-size:13px}
 @media (max-width:900px){
-  .corners{height:64px;padding:0 16px;gap:8px 12px}
+  .corners{height:72px;padding:0 16px;gap:8px 12px}
+  .brand-tree{height:52px}
   .brand{font-size:15px}
   .brand-full{display:none}.brand-short{display:inline}
   .cart-lbl{display:none}
   .main-nav{order:0;width:auto;flex:1;gap:6px;font-size:13px}
-  main{padding-top:64px}
+  main{padding-top:72px}
   .legal-hero{padding:64px 24px}
   .legal-hero h1{font-size:38px}
   .legal-body{padding-top:64px}

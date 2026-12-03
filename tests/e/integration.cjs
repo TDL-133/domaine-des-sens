@@ -135,12 +135,12 @@ async function trapMailto(page) {
         assert.ok(yUp < yDown - 200, 'le défilement natif remonte librement');
         checks.push('wheel bas/haut successifs déplacent la page sans verrou de scène');
 
-        /* Huile = évocation SANS configurateur (brief 12) : image + CTA vers la boutique */
+        /* Huile = évocation SANS configurateur NI CTA (brief 13) : photo + un seul cadre glass */
         assert.equal(await page.locator('#huile .fmt, #huile #add, #huile #q').count(), 0, 'plus de configurateur dans #huile');
-        assert.equal(await page.locator('#huile img').count() >= 1, true, 'évocation huile avec image');
-        const huileCta = page.locator('#huile a[href="/e/boutique/"]');
-        assert.equal(await huileCta.count() >= 1, true, 'CTA huile vers /e/boutique/');
-        checks.push('huile = évocation (image + CTA boutique), sans configurateur');
+        assert.equal(await page.locator('#huile img').count() >= 1, true, 'évocation huile avec photo');
+        assert.equal(await page.locator('#huile a[href="/e/boutique/"]').count(), 0, 'plus de CTA huile sur la landing');
+        assert.equal(await page.locator('#huile .glass').count(), 1, 'un seul cadre glass dans #huile');
+        checks.push('huile = évocation photo, sans configurateur ni CTA, un seul cadre glass');
 
         /* Galerie sobre « Le domaine en images » : au moins 3 photos avec alt fidèles */
         const galleryHeading = page.locator('h2:has-text("Le domaine en images"), h3:has-text("Le domaine en images")');
@@ -154,9 +154,9 @@ async function trapMailto(page) {
         assert.ok(gallerySizes.every(s => s.w >= s.vw * 0.4 && s.h >= 200), 'photos de la galerie pleine page (grandes)');
         checks.push('galerie « Le domaine en images » : ≥3 photos pleine page, alt renseignés');
 
-        /* Arbre de fin : un arbre en fin de page (pied) — complément Julien arbre ouverture + fin */
-        assert.equal(await page.locator('.foot-tree').count() >= 1, true, 'arbre de fin présent');
-        checks.push('arbre de fin présent (pied)');
+        /* Arbre de fin animé (brief 13) : #endTree (logo DDS) révélé au scroll */
+        assert.equal(await page.locator('#endTree').count(), 1, 'arbre de fin #endTree présent');
+        checks.push('arbre de fin #endTree présent');
 
         /* Le panier reste accessible via le header (plus d'ajout depuis la landing) */
         await page.locator('.corners [data-open-cart]').click();
@@ -169,6 +169,8 @@ async function trapMailto(page) {
         checks.push('panier accessible via le header, tiroir + Escape fonctionnels');
 
         await revealForCapture(page);
+        /* l'arbre de fin s'est révélé au scroll (opacité 0→1, brief 13) */
+        assert.equal(await page.locator('#endTree').evaluate(el => getComputedStyle(el).opacity), '1', 'arbre de fin animé (révélé au scroll)');
         await checkA11y(page, 'accueil flux naturel');
         await page.screenshot({ path: path.join(output, 'desktop-home.png'), fullPage: true });
         const resources = await page.evaluate(() => performance.getEntriesByType('resource').map(r => ({ name: r.name, transferSize: r.transferSize, encodedBodySize: r.encodedBodySize })));
@@ -178,11 +180,7 @@ async function trapMailto(page) {
         assert.deepEqual(errors, []);
         checks.push('assets locaux, zéro erreur console/HTTP, axe clean');
 
-        /* Le CTA huile mène bien à la boutique */
-        await huileCta.first().click();
-        await page.waitForURL('**/e/boutique/', { timeout: 8000 });
-        assert.match(page.url(), /\/e\/boutique\/$/, 'le CTA huile navigue vers /e/boutique/');
-        checks.push('CTA huile → /e/boutique/');
+        /* (brief 13 : plus de CTA huile sur la landing — la boutique est atteinte via le header) */
       } finally { await context.close(); }
     });
 
@@ -240,6 +238,8 @@ async function trapMailto(page) {
         const order = await page.locator('.card[data-format]').evaluateAll(els => els.map(e => e.dataset.format));
         assert.deepEqual(order, ['25', '50', '2'], 'ordre croissant 25/50/2 L');
         assert.equal(await page.locator('.config, #configurateur').count(), 0, 'plus de configurateur redondant');
+        /* Habillage noir (brief 13) : fond --black #0c0b09 ; contraste axe AA vérifié par checkA11y */
+        assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(12, 11, 9)', 'boutique fond noir #0c0b09');
         await revealForCapture(page);
         await checkA11y(page, 'boutique desktop');
         await page.screenshot({ path: path.join(output, 'boutique-desktop.png'), fullPage: true });

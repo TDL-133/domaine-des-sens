@@ -77,7 +77,7 @@ for (const { rel, url, active, lane } of PAGES) {
     const imgs = html.match(/<img\b[^>]*>/g) || [];
     for (const img of imgs) {
       const src = (img.match(/src="([^"]+)"/) || [])[1];
-      assert.ok(src && src.startsWith('/e/img/') && (src.endsWith('.webp') || src === '/e/img/arbre.svg'), `image non locale webp/svg : ${img.slice(0, 120)}`);
+      assert.ok(src && src.startsWith('/e/img/') && (src.endsWith('.webp') || src.endsWith('.svg')), `image non locale webp/svg : ${img.slice(0, 120)}`);
       assert.match(img, /alt="[^"]*"/);
       /* alt="" marque une image décorative (valide seul, cf. spec HTML) ; aria-hidden/role=presentation acceptés en plus */
     }
@@ -140,21 +140,24 @@ test('the cart is an accessible, initially inert dialog', () => {
   assert.match(html, /<label[^>]+for="gift-message"[^>]*>/);
 });
 
-test('accueil douceur — évocation huile sans configurateur, CTA boutique, galerie', () => {
+test('accueil douceur — évocation huile sans configurateur ni CTA, galerie, arbre de fin', () => {
   const html = read('index.html');
   /* plus de configurateur sur la landing (formats / quantité / ajout) — brief 12 */
   assert.doesNotMatch(html, /class="fmt"/, 'plus de radios format sur l\'accueil');
   assert.doesNotMatch(html, /id="add"/, 'plus de bouton ajouter sur l\'accueil');
   assert.doesNotMatch(html, /id="q" aria-live/, 'plus de sélecteur quantité sur l\'accueil');
-  /* évocation huile : une image + un CTA vers la boutique */
+  /* évocation huile : une image (pas de CTA ni phrase AOP depuis brief 13), un seul cadre glass */
   const huile = html.match(/<section[^>]*id="huile"[\s\S]*?<\/section>/);
   assert.ok(huile, 'section #huile présente');
-  assert.match(huile[0], /<img\b[^>]*>/, 'évocation huile avec image');
-  assert.match(huile[0], /href="\/e\/boutique\/"/, 'CTA huile vers /e/boutique/');
+  assert.match(huile[0], /<img\b[^>]*>/, 'évocation huile avec photo');
+  assert.doesNotMatch(huile[0], /Découvrir nos huiles/, 'plus de CTA huile sur la landing');
+  assert.doesNotMatch(huile[0], /AOP/, 'plus de phrase AOP dans #huile');
+  const glassCount = (huile[0].match(/class="[^"]*\bglass\b[^"]*"/g) || []).length;
+  assert.equal(glassCount, 1, 'un seul cadre glass dans #huile');
   /* galerie sobre « Le domaine en images » (3-4 photos existantes) */
   assert.match(html, /Le domaine en images/, 'section galerie présente');
-  /* arbre de fin : un arbre en fin de page (pied) — complément Julien arbre ouverture + fin */
-  assert.match(html, /class="foot-tree"[^>]*src="\/e\/img\/arbre\.svg"/, 'arbre de fin présent');
+  /* arbre de fin animé : #endTree (logo DDS) révélé au scroll — brief 13 */
+  assert.match(html, /id="endTree"/, 'arbre de fin animé #endTree présent');
 });
 
 test('contenu déplacé — les textes longs de la landing sont bien dans les pages dédiées', () => {
@@ -217,6 +220,20 @@ test('boutique — +/− et ajout par carte, confirmation aria-live, « Voir le 
   assert.match(addHandler[0], /confirm\.textContent/);
 });
 
+test('boutique — habillage noir (fond --black, textes bone, primaires inversés), structure inchangée', () => {
+  const html = read('boutique/index.html');
+  assert.match(html, /habillage NOIR/);
+  assert.match(html, /body\{background:var\(--black\);color:var\(--bone\)\}/);
+  assert.match(html, /\.add\{background:var\(--bone\);color:var\(--black\)/);
+  assert.match(html, /\.card\{background:#16140f;border-color:var\(--line-d\)\}/);
+  const fmts = [...html.matchAll(/data-format="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(fmts, ['25', '50', '2'], 'ordre inchangé 25/50/2 L');
+  assert.match(html, /Voir le panier/);
+  assert.match(html, /Commande par e-mail uniquement/);
+  assert.match(html, /À table, en cadeau, en cuisine/);
+  assert.doesNotMatch(html, /class="fmt"|id="configurateur"/);
+});
+
 test('boutique — commande par e-mail claire, aucun paiement, pas de page Commande factice', () => {
   const html = read('boutique/index.html');
   assert.match(html, /Commande par e-mail uniquement/);
@@ -251,7 +268,7 @@ test('5 pages intérieures — arbre au header (nom accessible, ~38 px) et petit
     assert.match(header, /<a class="brand" href="\/e\/" aria-label="Le Domaine des Sens">/, `${rel}: marque arbre avec nom accessible`);
     assert.match(header, /<img class="brand-tree" src="\/e\/img\/arbre\.svg" alt="" aria-hidden="true">/, `${rel}: logo arbre au header`);
     assert.match(html, /<img class="foot-tree" src="\/e\/img\/arbre\.svg" alt="" aria-hidden="true">/, `${rel}: petit arbre au pied`);
-    assert.match(html, /\.brand-tree\{height:38px/, `${rel}: hauteur arbre ~38 px`);
+    assert.match(html, /\.brand-tree\{height:76px/, `${rel}: hauteur arbre 76 px`);
   }
 });
 
