@@ -1,0 +1,3 @@
+# Démo E-v2 : toujours servir la dernière version (revalidation à chaque visite, 304 si inchangé)
+/*
+  Cache-Control: no-cache
