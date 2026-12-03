@@ -329,9 +329,9 @@ body.flat{overflow:auto}
 .oil-cta{font:500 clamp(30px,3.5vw,48px)/1.1 var(--serif);text-wrap:balance}
 .s-home .home-place{position:static;margin-top:24px;font-size:13px;color:var(--bone);opacity:.85}
 .home-logo{z-index:3;pointer-events:none}
-.s-shop{background:var(--black)}
-.s-shop .wrap{position:relative;inset:auto;display:grid;grid-template-columns:var(--product-columns);gap:var(--gap-product);align-items:center;padding:120px var(--gutter-product-end) 120px var(--gutter)}
-.stage{width:min(100%,var(--stage-max));justify-self:end}
+.s-shop{min-height:100vh;min-height:100svh;display:flex;align-items:center;background:var(--black)}
+.s-shop .wrap{position:relative;inset:auto;display:grid;flex:1;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:var(--gap-product);align-items:center;min-height:100vh;min-height:100svh;padding:88px var(--gutter-product-end) 48px var(--gutter)}
+.stage{width:min(100%,calc(var(--stage-max) * 1.35),calc(100svh - 136px));justify-self:end}
 .panel{position:relative;z-index:1}
 .panel h2{font-size:clamp(36px,3.5vw,48px);text-wrap:balance}
 .s-gallery{position:relative;padding:0;background:var(--black)}
@@ -340,7 +340,7 @@ body.flat{overflow:auto}
 .gallery-item{position:relative;height:100vh;height:100svh;overflow:hidden}
 .gallery-item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,9,.21),transparent 30%);pointer-events:none}
 .gallery-item img{width:100%;height:100%;object-fit:cover}
-.s-dom{display:flex;align-items:center;min-height:80vh;min-height:80svh;padding:120px var(--gutter);background:var(--black)}
+.s-dom{display:flex;align-items:center;min-height:100vh;min-height:100svh;padding:120px var(--gutter);background:var(--black)}
 .s-dom .shade{background:linear-gradient(90deg,rgba(12,11,9,.47),rgba(12,11,9,.31) 55%,rgba(12,11,9,.09))}
 .s-dom .txt{position:relative;inset:auto;transform:none;z-index:1;max-width:var(--reading-max);text-shadow:0 2px 16px rgba(0,0,0,.45)}
 .s-dom h2{font-size:clamp(40px,5vw,64px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance;margin-bottom:28px}
@@ -352,7 +352,7 @@ body.flat{overflow:auto}
 .dom-links .more{margin-top:24px;font-style:italic}
 .s-come{display:block;padding:112px 0 0;background:var(--black)}
 .contact-title{padding:0 var(--gutter);font-size:clamp(42px,6vw,80px);letter-spacing:-.02em;text-align:center;text-wrap:balance}
-.s-come .giant{margin-top:48px;font-size:clamp(56px,15vw,288px)}
+.s-come .giant{margin-top:48px;font-size:clamp(11.2px,3vw,57.6px)}
 .s-come .come-row{padding:56px var(--gutter) 64px;margin-top:48px}
 .s-come .btn-glass{border:1px solid var(--line-d)}
 .s-come .btn-glass:hover{background:var(--bone);color:var(--ink)}
@@ -384,7 +384,7 @@ body.flat{overflow:auto}
   .gallery-head{top:32px;left:20px;right:20px}
   .gallery-item{height:100svh}
   .s-come{padding-top:88px}
-  .s-come .giant{font-size:clamp(56px,15vw,128px);margin-top:32px}
+  .s-come .giant{font-size:clamp(11.2px,3vw,25.6px);margin-top:32px}
   .s-come .come-row{grid-template-columns:1fr;padding:48px 24px;gap:28px}
   .foot{padding:56px 24px 88px}
   .foot-cols{grid-template-columns:1fr;gap:24px}
@@ -510,6 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const framed = self !== top;
   const main = $('#scenes'), header = $('.corners');
   const clip = $('#homeClip'), himg = $('#homeImg'), homeLogo = $('#homeLogo');
+  const heroItems = [$('#home-title'), $('.home-subtitle')];
   let introDone = false, currentLogo = null, chromeTick = false;
 
   const mountLogo = el => {
@@ -536,7 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('.site-nav').addEventListener('click', closeMenu);
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
-  const finishIntro = () => {
+  const finishIntro = (reveal = false) => {
     if (introDone) return;
     introDone = true;
     if (currentLogo?.parts) currentLogo.parts.forEach(p => p.g.getAnimations().forEach(a => a.cancel()));
@@ -544,12 +545,16 @@ document.addEventListener('DOMContentLoaded', () => {
       gsap.killTweensOf([clip, himg, homeLogo]);
       gsap.set(clip, { clipPath: 'inset(0% 0% 0% 0%)' });
       gsap.set(himg, { scale: 1 });
+      if (!reveal) gsap.set(heroItems, { clearProps: 'transform,opacity' });
     } else {
       clip.style.clipPath = 'none';
     }
     homeLogo.hidden = true;
     body.classList.remove('intro-on');
     updateChrome();
+    if (reveal && window.gsap && !reduce) {
+      gsap.to(heroItems, { opacity: 1, y: 0, duration: 1.8, stagger: .35, ease: 'power2.out', clearProps: 'transform,opacity' });
+    }
   };
 
   const fast = location.search.includes('nointro');
@@ -561,27 +566,28 @@ document.addEventListener('DOMContentLoaded', () => {
     addEventListener('wheel', skipOnGesture, { passive: true });
     addEventListener('touchstart', skipOnGesture, { capture: true, passive: true });
     addEventListener('keydown', skipOnGesture, true);
-    $('#skipIntro').addEventListener('click', finishIntro);
+    $('#skipIntro').addEventListener('click', () => finishIntro());
     gsap.set(clip, { clipPath: 'inset(0 0 100% 0)' });
     gsap.set(himg, { scale: 1 });
     gsap.set(homeLogo, { opacity: 0 });
+    gsap.set(heroItems, { opacity: 0, y: 28 });
     let introStarted = false, photoOpening = false;
-    const sequenceFallback = setTimeout(finishIntro, 9000);
+    const sequenceFallback = setTimeout(finishIntro, 11000);
     const openPhoto = () => {
       if (introDone || photoOpening) return;
       photoOpening = true;
-      gsap.to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.05, ease: 'power2.inOut' });
+      gsap.to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.575, ease: 'power2.inOut', onComplete: () => { if (!introDone) setTimeout(fadeLogo, 2500); } });
     };
     const fadeLogo = () => {
       if (introDone) return;
-      gsap.to(homeLogo, { opacity: 0, duration: .6, ease: 'power1.out', onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } });
+      gsap.to(homeLogo, { opacity: 0, duration: 2, ease: 'power1.out', onComplete: () => { clearTimeout(sequenceFallback); finishIntro(true); } });
     };
     const simpleIntro = () => {
       if (introDone || introStarted) return;
       introStarted = true;
       gsap.timeline({ onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } })
         .to(homeLogo, { opacity: 1, duration: .3, ease: 'power1.out' }, 0)
-        .to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.05, ease: 'power2.inOut' }, .35);
+        .to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.575, ease: 'power2.inOut' }, .35);
     };
     const loadFallback = setTimeout(simpleIntro, 1200);
     mountLogo(homeLogo).then(L => {
@@ -591,15 +597,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!L) { simpleIntro(); return; }
       introStarted = true;
       gsap.set(homeLogo, { opacity: 1 });
-      Promise.resolve().then(() => { L.hideAll(); openPhoto(); return L.play({ speed: 1.2 }); })
-        .then(() => { if (!introDone) setTimeout(fadeLogo, 2500); }, () => { if (!introDone) fadeLogo(); });
+      Promise.resolve().then(() => { L.hideAll(); return L.play({ speed: 1.2 }); })
+        .then(() => { if (!introDone) openPhoto(); }, () => { if (!introDone) openPhoto(); });
     });
   }
 
   if (!reduce && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
-    const revealItems = $$('.a,.sp'), endTree = $('#endTree');
-    gsap.set(revealItems, { opacity: 0, y: 28 });
+    const endTree = $('#endTree');
     gsap.set(endTree, { opacity: 0 });
     ScrollTrigger.create({
       trigger: endTree,
@@ -612,11 +617,35 @@ document.addEventListener('DOMContentLoaded', () => {
         return L.play({ speed: 1.2 });
       })
     });
-    ScrollTrigger.batch(revealItems, {
-      start: 'top 78%',
-      once: true,
-      onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: .8, stagger: .1, ease: 'power2.out', clearProps: 'transform,opacity' })
-    });
+
+    const visual = el => ({ el, media: true }), copy = el => ({ el, media: false });
+    const sequence = (trigger, items, start = 'top 78%') => {
+      const valid = items.filter(item => item.el);
+      valid.forEach(({ el, media }) => gsap.set(el, media ? { opacity: 0 } : { opacity: 0, y: 28 }));
+      ScrollTrigger.create({
+        trigger,
+        start,
+        once: true,
+        onEnter: () => valid.forEach(({ el, media }, index) => gsap.to(el, {
+          opacity: 1,
+          ...(media ? {} : { y: 0 }),
+          duration: 1.2,
+          delay: index * .3,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity'
+        }))
+      });
+    };
+
+    const huile = $('#huile');
+    sequence(huile, [visual($('.bg', huile)), visual($('#stage')), copy($('.panel', huile))]);
+    const domaine = $('#domaine');
+    sequence(domaine, [visual($('.bg', domaine)), copy($('.facts', domaine)), copy($('.dom-links', domaine))]);
+    const galerie = $('#galerie'), figures = $$('.gallery-item', galerie);
+    sequence(galerie, [visual(figures[0]), copy($('.gallery-head h2', galerie))]);
+    figures.slice(1).forEach(figure => sequence(figure, [visual(figure)]));
+    const contact = $('#contact');
+    sequence(contact, [copy($('.contact-title', contact)), copy($('#giant')), ...$$('.come-row > .a', contact).map(copy)]);
   }
   updateChrome();
 
