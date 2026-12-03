@@ -8,7 +8,7 @@ Date : 03/12/2026 · branche `e-v2` · périmètre : `public/e/index.html` et ce
 - **Arbre animé uniquement aux deux extrémités** : pousse du logo à l’intro ; arbre final `.end-tree`, juste avant `#contact`, en fondu/échelle `0.92 → 1` et opacité sur **1,2 s**, une seule fois. Aucun arbre animé dans les autres sections.
 - **Séparateurs** : quatre arbres sobres sans filets pseudo-elements ni lignes latérales. Les arbres intermédiaires restent statiques.
 - **`#huile` sans shop** : configurateur et tout son JS retirés (formats, quantités, ajout, prix) ; image `trio.webp`, une phrase et CTA « Découvrir nos huiles » vers `/e/boutique/`. Le tiroir panier, son compteur et la commande mailto restent fonctionnels depuis le header pour un panier déjà enregistré. `cart.js` et les autres pages ne sont pas modifiés.
-- **Landing allégée** : hero = H1, courte ligne Eygalières et CTA ; huile = photo, une phrase et CTA ; domaine = photo, deux faits courts (2020 / nov. 2023) et « Toute l’histoire ». Descriptifs et lien Cultures retirés du contenu de la landing ; la navigation globale vers `/e/cultures/` reste inchangée.
+- **Landing allégée** : hero = H1, courte ligne Eygalières et CTA ; huile = photo, ligne « AOP bio, pressée au moulin. » et CTA ; domaine = photo, deux faits très courts (« Acquisition », « Première huile ») et « Toute l’histoire ». Descriptifs et lien Cultures retirés du contenu de la landing ; la navigation globale vers `/e/cultures/` reste inchangée.
 - **Galerie plein écran** : nouvelle `#galerie` entre domaine et contact, quatre images existantes (`IMG_7651-scaled.webp`, `scions.webp`, `panneau.webp`, `vignes.webp`), chacune à **100svh**, en succession verticale native, sans grille ni carrousel. Titre discret sur la première image et alt fidèles. Aucune des deux photos de récolte à éviter n’est utilisée.
 - **Apparitions** : révélations existantes de 800 ms avec stagger 100 ms, une seule fois. Reduced-motion et sans JS : aucun état masqué, contenu visible. Les ids existants sont inchangés ; seul le nouvel id `galerie` est ajouté, avec son repère « Images ».
 
@@ -22,4 +22,4 @@ Date : 03/12/2026 · branche `e-v2` · périmètre : `public/e/index.html` et ce
 - Panier préenregistré : compteur 1, ouverture depuis le header et total 20 € vérifiés. Aucune erreur JavaScript/HTTP dans le parcours.
 - Captures relues dans `/tmp/dds-e-v2-kimi/` : `douceur-hero-desktop.png`, `douceur-huile-desktop.png`, `douceur-galerie-desktop.png` et leurs trois équivalents mobile.
 
-Aucun fichier de test modifié par cette lane, aucun déploiement.
+Aucun fichier de test modifié par cette lane, aucun déploiement. Validation Qwen communiquée par l’orchestrateur : **69/69 + 9/9 verts**. Dernière retouche Julien appliquée : seule la ligne « AOP bio, pressée au moulin. » subsiste dans `#huile`, avec les deux faits courts « Acquisition » et « Première huile » dans `#domaine`.
