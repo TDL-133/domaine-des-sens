@@ -140,6 +140,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}body.c
 .viewer{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--black);color:var(--bone);overflow:hidden}
 .viewer:not([open]){display:none}
 .viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.viewer{touch-action:pan-y pinch-zoom}
+.v-gesture{display:none}
 .viewer::backdrop{background:var(--black)}
 .v-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:8px 20px}
 .v-count{font-size:14px;color:var(--d2);font-variant-numeric:tabular-nums}
@@ -244,6 +246,21 @@ main{padding-top:0}
 
 /* ===== Diaporama : réglages mobiles spécifiques ===== */
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr);gap:28px 8px}.gallery{padding:64px 24px 48px}}
+@media (max-width:900px) and (hover:none) and (pointer:coarse){
+  .manifeste{height:auto;min-height:0}
+  .hero-content{padding:144px 24px 24px}
+  .manifeste .kick{display:none}
+  .manifeste h1{font-size:clamp(34px,8.5vw,44px);margin-bottom:12px}
+  .manifeste p:not(.kick){font-size:15px}
+  .gallery{padding:20px 24px 48px}
+  .gallery-head{gap:4px;margin-bottom:12px;padding-bottom:12px}
+  .gallery-head h2{font-size:28px}
+  .gallery-head .js-hint{display:none}
+  .v-gesture{display:block;color:var(--d2);font-size:13px;letter-spacing:0}
+  .v-stage{padding:0 8px}
+  .v-stage img{max-height:calc(100dvh - 200px)}
+  body:has(.viewer[open]){overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -389,7 +406,7 @@ main{padding-top:0}
 <!-- Visionneuse (JavaScript) : sans JS, chaque vignette reste un lien natif vers la photographie en pleine taille -->
 <dialog class="viewer" id="viewer" aria-label="Photographie en grand">
   <div class="v-bar">
-    <p class="v-count" id="v-count" aria-live="polite"> </p>
+    <div><p class="v-count" id="v-count" aria-live="polite"> </p><p class="v-gesture">Balayez pour changer de photo</p></div>
     <button class="v-close" type="button" id="v-close">Fermer</button>
   </div>
   <figure class="v-stage">
@@ -443,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   links.forEach((a, i) => a.addEventListener('click', e => {
     /* Ctrl/clic du milieu : on laisse le navigateur ouvrir la photo dans un onglet */
-    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || typeof viewer.showModal !== 'function') return;
     e.preventDefault(); lastLink = a; show(i); viewer.showModal();
   }));
   $('#v-prev').addEventListener('click', () => show(index - 1));
@@ -462,14 +479,19 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  viewer.addEventListener('close', () => { vImg.removeAttribute('src'); vImg.removeAttribute('srcset'); if (lastLink) { lastLink.focus(); lastLink = null; } });
-  /* Tactile : un balayage horizontal d'au moins 40 px change de photo (aucune lecture automatique) */
-  let x0 = null;
-  viewer.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !e.target.closest('button')) x0 = e.clientX; });
+  let gesture = null;
+  viewer.addEventListener('close', () => { gesture = null; vImg.removeAttribute('src'); vImg.removeAttribute('srcset'); if (lastLink) { lastLink.focus({ preventScroll: true }); lastLink = null; } });
   const swipeMin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--touch-swipe-min')) || 40;
+  viewer.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    gesture = e.isPrimary && !e.target.closest('button') ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  });
+  viewer.addEventListener('pointercancel', e => { if (gesture?.id === e.pointerId) gesture = null; });
   viewer.addEventListener('pointerup', e => {
-    if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
-    if (Math.abs(dx) >= swipeMin) show(index + (dx < 0 ? 1 : -1));
+    if (gesture?.id !== e.pointerId) return;
+    const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+    gesture = null;
+    if (Math.abs(dx) >= swipeMin && Math.abs(dx) > Math.abs(dy) * 1.25) show(index + (dx < 0 ? 1 : -1));
   });
   $('.js-hint').hidden = false;
 
@@ -497,7 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
   render();
 
   /* ===== Mouvement : entrée progressive (voile → titre → grille), seulement si permis et chargé ===== */
-  if (reduce || !window.gsap || !window.ScrollTrigger) return;
+  if (reduce || matchMedia('(max-width:900px) and (hover:none) and (pointer:coarse)').matches || !window.gsap || !window.ScrollTrigger) return;
   document.documentElement.classList.add('mo');
   gsap.registerPlugin(ScrollTrigger);
   const veil = document.createElement('div'); veil.className = 'entry-veil'; document.body.appendChild(veil);

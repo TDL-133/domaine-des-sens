@@ -1,5 +1,5 @@
 /* Intégration E-v2 multipage — contrat design/SPEC-E-V2.md + GO Julien (dernier brief) :
-   accueil en scroll-snap natif de proximité (mouvement réduit : sans snap ni flash), arbre de fin
+   snap natif de proximité sur ordinateur, arrêts mobiles, mouvement réduit sans snap ni flash, arbre de fin
    visible sans grand espace, galerie courte + lien /e/diaporama/ (photos locales, dimensions,
    clavier) ; Venir : H1 visible « Venir au domaine », section #ecrire-au-domaine après le hero,
    adresse + « Copier l'adresse », aucun formulaire, lisible sans JS ; lien E-mail des pieds vers
@@ -22,6 +22,16 @@ const output = process.env.E_TEST_OUTPUT || '/tmp/dds-e-build';
 const repoRoot = path.join(__dirname, '../..');
 fs.mkdirSync(output, { recursive: true });
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function swipe(session, x0, y0, x1, y1) {
+  const dispatch = (type, x, y) => session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await dispatch('touchStart', x0, y0);
+  for (let i = 1; i <= 8; i++) {
+    await dispatch('touchMove', x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8);
+    await wait(16);
+  }
+  await dispatch('touchEnd');
+}
 
 async function serverUp() {
   try { const r = await fetch(`${ORIGIN}/e/`, { method: 'HEAD' }); return r.ok; } catch { return false; }
@@ -318,6 +328,80 @@ async function frameStats(analyzer, buffer) {
         assert.deepEqual(errors, []);
         checks.push('galerie : lien diaporama au clavier (focus + Enter), page /e/diaporama/ avec photos locales, Tab navigue');
       } finally { await context.close(); }
+    });
+
+    await run('mobile-gestes', async checks => {
+      for (const [width, height] of [[320, 568], [390, 844]]) {
+        const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+        try {
+          const page = await context.newPage();
+          const errors = [];
+          page.on('pageerror', error => errors.push(error.message));
+          const touch = await context.newCDPSession(page);
+          const at = (sel, top) => page.waitForFunction(([selector, y]) => Math.abs(document.querySelector(selector).getBoundingClientRect().top - y) < 4, [sel, top]);
+          for (const { url, start, selectors, top } of [
+            { url: base, start: '#accueil', selectors: ['#huile', '#domaine', '#galerie', '#contact'], top: 64 },
+            { url: `${ORIGIN}/e/cultures/`, start: '.culture-start', selectors: ['#olive', '#vigne', '#amande'], top: 128 }
+          ]) {
+            await page.goto(url);
+            assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'y mandatory');
+            for (const selector of [start, ...selectors]) {
+              assert.equal(await page.locator(selector).evaluate(el => getComputedStyle(el).scrollSnapStop), 'always');
+            }
+            await swipe(touch, width / 2, height * .83, width / 2, height * .19);
+            await at(selectors[0], top);
+            await wait(240);
+            await at(selectors[0], top);
+            if (start === '#accueil') {
+              await page.locator('#galerie').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+              await at('#galerie', top);
+              const inside = await page.locator('#galerie').evaluate(el => {
+                const rect = el.getBoundingClientRect();
+                const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+                return scrollY + rect.top - pad + (rect.height - (innerHeight - pad)) / 2;
+              });
+              await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), inside);
+              assert.ok(Math.abs((await page.evaluate(() => scrollY)) - inside) < 4, 'galerie longue lisible entre les arrêts');
+            } else {
+              await page.locator('#olive.is-arriving').waitFor({ state: 'attached' });
+              await page.locator('.culture-nav a[href="#vigne"]').evaluate(el => el.click());
+              await at('#vigne', top);
+              await page.locator('#vigne.is-arriving').waitFor({ state: 'attached' });
+              await page.locator('#amande').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+              await at('#amande', top);
+              await page.locator('#amande.is-arriving').waitFor({ state: 'attached' });
+              await page.screenshot({ path: path.join(output, `cultures-arret-${width}.png`) });
+            }
+            await page.locator('.foot').evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+            await page.waitForFunction(() => Math.abs(scrollY + innerHeight - document.scrollingElement.scrollHeight) < 4);
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+          }
+          await page.goto(`${ORIGIN}/e/diaporama/`);
+          const first = page.locator('.shot-link').first();
+          await first.locator('img').evaluate(img => img.decode());
+          assert.ok(await first.evaluate(el => el.getBoundingClientRect().top + 44 < innerHeight), 'première photo utilisable dès le premier écran');
+          await first.tap();
+          const viewer = page.locator('#viewer[open]');
+          await viewer.waitFor();
+          assert.equal(await viewer.getByText('1 / 11', { exact: true }).count(), 1);
+          const stage = await viewer.locator('.v-stage').boundingBox();
+          const y = stage.y + stage.height / 2;
+          await swipe(touch, width * .8, y, width * .2, y);
+          assert.equal(await viewer.getByText('2 / 11', { exact: true }).count(), 1);
+          await swipe(touch, width * .2, y, width * .8, y);
+          assert.equal(await viewer.getByText('1 / 11', { exact: true }).count(), 1);
+          await swipe(touch, width * .5, y - 70, width * .68, y + 70);
+          assert.equal(await viewer.getByText('1 / 11', { exact: true }).count(), 1, 'pas de changement sur un geste surtout vertical');
+          await viewer.locator('#v-img').evaluate(img => img.decode());
+          await page.screenshot({ path: path.join(output, `diaporama-tactile-${width}.png`) });
+          await viewer.getByRole('button', { name: 'Fermer' }).tap();
+          await viewer.waitFor({ state: 'hidden' });
+          assert.deepEqual(errors, []);
+          checks.push(`${width}px : arrêts natifs, pages longues, Cultures, ouverture en un tap et gestes horizontaux`);
+        } finally { await context.close(); }
+      }
     });
 
     /* ---------- Boutique (Qwen) : +/− par carte, ajouts sans ouverture auto, commande e-mail ---------- */
@@ -769,7 +853,8 @@ async function frameStats(analyzer, buffer) {
               if (footHeight < height - 64) await page.setViewportSize({ width, height: Math.floor(footHeight) + 32 });
             }
             await page.evaluate(light => {
-              window.scrollTo({ top: light ? document.scrollingElement.scrollHeight : 320, behavior: 'instant' });
+              if (light) document.querySelector('.foot').scrollIntoView({ block: 'end', behavior: 'instant' });
+              else document.querySelector('#huile').scrollIntoView({ block: 'start', behavior: 'instant' });
             }, light);
             await page.waitForFunction(light => document.body.classList.contains('header-solid') && document.body.classList.contains('on-light') === light, light, { timeout: 5000 });
             const layout = await page.evaluate(() => {

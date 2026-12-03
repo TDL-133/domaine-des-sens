@@ -208,6 +208,21 @@ test('accueil — scroll-snap natif de proximité, désactivé en mouvement réd
   assert.match(html, /prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?scroll-snap-type:\s*none/, 'mouvement réduit : aucun snap');
 });
 
+test('mobile tactile — arrêts natifs sur Accueil et Cultures, sans mouvement réduit', () => {
+  for (const rel of ['index.html', 'cultures/index.html']) {
+    const html = read(rel);
+    assert.match(html, /@media[^\n{]*\(pointer:\s*coarse\)[^\n{]*\(prefers-reduced-motion:\s*no-preference\)\s*\{[^}]*scroll-snap-type:\s*y\s+mandatory/, rel);
+    assert.match(html, /scroll-snap-stop:\s*always/, rel);
+  }
+});
+
+test('diaporama — balayage latéral sans bloquer le zoom ni le lien photo natif', () => {
+  const html = read('diaporama/index.html');
+  assert.match(html, /touch-action:\s*pan-y pinch-zoom/);
+  assert.match(html, /pointercancel/);
+  assert.match(html, /<a class="shot-link" href="\/e\/img\//);
+});
+
 /* ---------- Boutique (Qwen) — P0/P1 : cartes par format, commande e-mail ---------- */
 
 test('boutique — 3 cartes ordre croissant 25→50→2 L, prix du site, format+prix une ligne', () => {

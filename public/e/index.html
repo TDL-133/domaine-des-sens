@@ -361,6 +361,12 @@ body.flat{overflow:auto}
   html{scroll-snap-type:y proximity}
   .s-home,.s-shop,.s-dom{scroll-snap-align:start}
 }
+/* Les zones qui dépassent la fenêtre (galerie et contact) restent lisibles en entier. */
+@media (max-width:900px) and (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
+  html{scroll-snap-type:y mandatory;scroll-behavior:auto}
+  #scenes > section{scroll-snap-align:start;scroll-snap-stop:always}
+  #contact .foot{scroll-snap-align:end}
+}
 @media (max-width:900px){
   html{scroll-padding-top:64px}
   .brand-tree{position:absolute;top:44px;left:36px;width:82.04px;height:56px;margin:0;padding-top:0}
@@ -588,7 +594,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (!reduce && window.gsap && window.ScrollTrigger) {
+  const tactile = matchMedia('(max-width:900px) and (hover:none) and (pointer:coarse)').matches;
+  if (!tactile && !reduce && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
     const visual = el => ({ el, media: true }), copy = el => ({ el, media: false });
     const sequence = (trigger, items, start = 'top 78%') => {
