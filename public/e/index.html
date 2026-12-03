@@ -313,6 +313,14 @@ body.flat{overflow:auto}
   .come-row .lbl{margin-bottom:4px}.come-row address{font-size:20px}.come-row p.n{font-size:14px;line-height:1.4}
   .btn-glass{height:48px;margin-top:8px;padding:0 16px}.foot-logo{display:none}.foot{padding:16px 20px 20px;font-size:13px;gap:8px 16px}
 }
+/* Fil conducteur arbre — signe principal, séparations sobres. */
+.brand-tree{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px}
+.brand-tree .brand-mark{width:auto;height:38px;max-width:none;filter:brightness(0) invert(1)}
+.on-light .brand-tree .brand-mark{filter:none}
+.tree-divider{display:flex;align-items:center;justify-content:center;gap:18px;height:72px;padding:0 var(--gutter);background:var(--black);color:var(--bone)}
+.tree-divider::before,.tree-divider::after{content:"";width:min(120px,18vw);height:1px;background:currentColor;opacity:.22}
+.tree-divider img{width:auto;height:28px;opacity:.62;filter:brightness(0) invert(1)}
+.foot-brand .foot-tree{width:auto;height:32px;margin-bottom:12px;opacity:.72}
 /* Flux naturel — quatre sections, sans scène fixe ni interception du défilement. */
 .scene{position:relative;inset:auto;height:auto;min-height:0;visibility:visible;overflow:hidden}
 .s-home{min-height:100vh;min-height:100svh;display:flex;background:var(--black)}
@@ -389,7 +397,7 @@ body.flat{overflow:auto}
 <body class="intro-on">
 <a class="skip-link" href="#scenes">Aller au contenu</a>
 <header class="corners">
-  <a class="brand" href="/e/" aria-current="page"><span class="brand-full">Le Domaine des Sens</span><span class="brand-short">DDS</span></a>
+  <a class="brand brand-tree" href="/e/" aria-current="page" aria-label="Le Domaine des Sens — accueil"><img class="brand-mark" src="/e/img/arbre.svg" alt="" width="35" height="38"></a>
   <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
     <a class="u-line" href="/e/domaine/">Domaine</a>
     <a class="u-line" href="/e/cultures/">Cultures</a>
@@ -416,6 +424,7 @@ body.flat{overflow:auto}
       <span class="home-place">Eygalières, Alpilles</span>
     </div>
   </section>
+  <div class="tree-divider" aria-hidden="true"><img src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
   <section class="scene s-shop" id="huile" aria-labelledby="huile-title">
     <div class="bg"><img src="/e/img/9110b5ec-966b-4cea-8888-afd0d970410a-scaled.webp" alt="" aria-hidden="true" loading="lazy"></div>
     <div class="wrap">
@@ -444,6 +453,7 @@ body.flat{overflow:auto}
       </div>
     </div>
   </section>
+  <div class="tree-divider" aria-hidden="true"><img src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
   <section class="scene s-dom" id="domaine" aria-labelledby="domaine-title">
     <div class="bg"><img src="/e/img/249b1258-fb8a-495f-b7dd-62ab31fa986e-2048x1901.webp" alt="La bergerie du domaine" loading="lazy"></div>
     <div class="shade"></div>
@@ -454,6 +464,7 @@ body.flat{overflow:auto}
       <div class="dom-links"><a class="more u-line a" href="/e/domaine/">Toute l'histoire</a><a class="more u-line a" href="/e/cultures/">Découvrir les cultures</a></div>
     </div>
   </section>
+  <div class="tree-divider" aria-hidden="true"><img src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
   <section class="scene s-come" id="contact" aria-labelledby="contact-title">
     <h2 class="contact-title" id="contact-title">Contact et accès</h2>
     <a class="giant" id="giant" href="/e/venir/">Eygalières</a>
@@ -464,7 +475,7 @@ body.flat{overflow:auto}
     </div>
     <footer class="foot">
       <div class="foot-top">
-        <div class="foot-brand"><a class="brand u-line" href="/e/">Le Domaine des Sens</a><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
+        <div class="foot-brand"><img class="foot-tree" src="/e/img/arbre.svg" alt="" width="29" height="32"><a class="brand u-line" href="/e/">Le Domaine des Sens</a><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
         <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a>
       </div>
       <nav class="foot-cols" aria-label="Plan du site">
@@ -597,10 +608,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!reduce && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.batch('.a,.sp', {
-      start: 'top 92%',
+    const revealItems = $$('.a,.sp');
+    gsap.set(revealItems, { opacity: 0, y: 28 });
+    ScrollTrigger.batch(revealItems, {
+      start: 'top 78%',
       once: true,
-      onEnter: batch => gsap.fromTo(batch, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: .3, stagger: .06, ease: 'power2.out', clearProps: 'transform,opacity' })
+      onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: .8, stagger: .1, ease: 'power2.out', clearProps: 'transform,opacity' })
     });
   }
   updateChrome();
