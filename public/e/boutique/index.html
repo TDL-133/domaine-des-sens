@@ -495,6 +495,22 @@ main{padding-top:96px}
 @media (max-width:900px){.main-nav{font-size:12px}}
 /* ===== Brief 15 : séquence d'apparition explicite (cartes une par une) ===== */
 .is-entering{transition:none!important}
+/* ===== Brief 16 : arbre décollé de l'angle, header liquid glass au scroll, typo sans Black ===== */
+.corners .brand{align-self:flex-start;margin-top:15px;margin-left:16px}
+.main-nav a{font-weight:500}
+.corners.scrolled{background:rgba(12,11,9,.55);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line-d);color:var(--bone)}
+@media (max-width:900px){.corners .brand{margin-top:15px;margin-left:8px}}
+/* ===== Brief 16 retouche Julien : arbre à 72 px du haut et du gauche (égal), centré verticalement ===== */
+.corners{height:220px}
+.corners .brand{margin-top:72px;margin-left:40px}
+main{padding-top:220px}
+@media (max-width:900px){
+  .corners{height:128px}
+  .corners .brand{margin-top:36px;margin-left:20px}
+  .brand-tree{height:56px}
+  .main-nav{font-size:11px}
+  main{padding-top:128px}
+}
 </style>
 </head>
 <body>
@@ -740,7 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.timeline()
       .to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() })
       .to(head, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, '-=.25')
-      .to(cards, { opacity: 1, y: 0, duration: 1.4, stagger: .4, ease: 'power2.out', onComplete: finish }, '-=.5');
+      .to(cards, { opacity: 1, y: 0, duration: 1.5, stagger: .4, ease: 'power2.out', onComplete: finish }, '-=.5');
     /* Le reste (order-bar, usages, pied) se révèle au scroll, après la séquence d'entrée */
     gsap.utils.toArray('.rv').filter(el => !el.classList.contains('card') && !el.classList.contains('shop-head')).forEach(el => {
       ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') });

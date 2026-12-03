@@ -77,6 +77,8 @@ async function revealForCapture(page) {
     scrollTo(0, 0); document.documentElement.style.scrollBehavior = previous;
   });
   await wait(1400);
+  /* attendre la fin de l'entrée progressive (plus d'is-entering ni voile) avant audit/capture */
+  await page.waitForFunction(() => !document.querySelector('.is-entering') && !document.querySelector('.entry-veil'), null, { timeout: 8000 }).catch(() => {});
 }
 
 /* Capture les clics mailto sans lancer de client mail externe. */
@@ -127,9 +129,13 @@ async function trapMailto(page) {
         /* Sections #huile/#domaine à 100svh + Eygalières landing réduit (brief 15, Kimi) */
         const svh = await page.evaluate(() => ['huile', 'domaine'].map(id => parseFloat(getComputedStyle(document.getElementById(id)).minHeight) >= innerHeight * 0.98));
         assert.deepEqual(svh, [true, true], 'sections #huile/#domaine à 100svh');
-        const landingGiant = await page.locator('.s-come .giant').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
-        assert.ok(landingGiant <= 60, `Eygalières landing réduit ×0,2 (${landingGiant}px)`);
-        checks.push('sections #huile/#domaine 100svh, Eygalières landing réduit');
+        const landingGiant = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('contact')).minHeight) >= innerHeight * 0.98);
+        assert.equal(landingGiant, true, '#contact 100svh');
+        assert.equal(await page.locator('#contact a[href="/e/boutique/"]').count() >= 1, true, 'CTA Découvrir l\'huile dans #contact');
+        assert.equal(await page.locator('footer a[href^="mailto:contact@ledomainedessens.fr"]').count() >= 1, true, 'mailto dans le pied');
+        assert.equal(await page.locator('footer a[href^="https://maps.google.com/"]').count() >= 1, true, 'itinéraire dans le pied');
+        assert.match(await page.locator('footer').textContent(), /433 chemin de Tourredon/, 'adresse dans le pied');
+        checks.push('sections 100svh, #contact CTA boutique, coordonnées dans le pied');
 
         /* Défilement natif libre : plusieurs wheel déplacent réellement la page, dans les deux sens */
         await page.mouse.move(700, 420);
@@ -359,9 +365,11 @@ async function trapMailto(page) {
         const { page, errors } = await openPage(context, `${ORIGIN}/e/venir/`);
         assert.equal(await page.locator('h1').count(), 1);
         assert.match(await page.locator('h1').textContent(), /Contact et accès/);
-        const giantSize = await page.locator('#giant').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
-        assert.ok(giantSize <= 14, `giant venir réduit à ~20 % (${giantSize}px)`);
-        assert.equal(await page.locator('.hero .place').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 16, 'sous-titre lisible 16 px');
+        /* hero épuré (ajout Julien brief 16) : h1 sr-only non visible, photo seule */
+        const h1Visible = await page.locator('h1').evaluate(el => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; });
+        assert.equal(h1Visible, false, 'h1 sr-only non visible');
+        assert.equal(await page.locator('.hero .bg img').count(), 1, 'hero photo présent');
+        assert.equal(await page.locator('.hero .giant, .hero .place').count(), 0, 'plus de titre géant ni sous-ligne');
         assert.equal(await page.locator('header [aria-current="page"]').getAttribute('href'), '/e/venir/');
         assert.match(await page.locator('main').textContent(), /433 chemin de Tourredon/i);
         const maps = page.locator('a[href^="https://maps.google.com/"]');
@@ -522,6 +530,45 @@ async function trapMailto(page) {
           checks.push(`${slug}: reduced-motion lisible, panier fonctionnel`);
         }
       } finally { await reduced.close(); }
+    });
+
+    /* ---------- Header liquid glass au scroll (brief 16) : axe AA clair + sombre ---------- */
+    await run('header-glass', async checks => {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+      try {
+        for (const slug of ['boutique', 'venir', 'domaine', 'cultures', 'mentions-legales']) {
+          const { page } = await openPage(context, `${ORIGIN}/e/${slug}/`);
+          await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, 500); });
+          await wait(600);
+          await page.waitForFunction(() => !document.querySelector('.is-entering') && !document.querySelector('.entry-veil'), null, { timeout: 8000 }).catch(() => {});
+          const glass = await page.locator('.corners').evaluate(el => { const s = getComputedStyle(el); return { scrolled: el.classList.contains('scrolled'), blur: s.backdropFilter || s.webkitBackdropFilter || '' }; });
+          assert.equal(glass.scrolled, true, `${slug}: header scrolled`);
+          assert.match(glass.blur, /blur/, `${slug}: header liquid glass (blur)`);
+          await checkA11y(page, `${slug} header glass`);
+          await page.close();
+          checks.push(`${slug}: header liquid glass au scroll, contraste axe AA`);
+        }
+      } finally { await context.close(); }
+    });
+
+    /* ---------- Entrée progressive uniforme (brief 16) : voile → titre → contenu stagger ---------- */
+    await run('entree-progressive', async checks => {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+      try {
+        const sel = { boutique: '.card', venir: '.come-row .rv', domaine: '.event-copy', cultures: '.culture-copy', 'mentions-legales': '.legal-body section' };
+        for (const slug of Object.keys(sel)) {
+          const page = await context.newPage();
+          await page.goto(`${ORIGIN}/e/${slug}/`, { waitUntil: 'domcontentloaded' });
+          await page.waitForTimeout(1100);
+          const ops = await page.locator(sel[slug]).evaluateAll(els => els.map(e => +getComputedStyle(e).opacity));
+          assert.ok(ops.some(o => o < 1), `${slug}: entrée progressive (contenu non simultané à 1,1 s)`);
+          await page.waitForTimeout(3600);
+          const fin = await page.locator(sel[slug]).evaluateAll(els => els.map(e => +getComputedStyle(e).opacity));
+          assert.ok(fin.every(o => o >= 0.99), `${slug}: contenu fini visible`);
+          await page.close();
+          checks.push(`${slug}: entrée progressive voile → titre → contenu stagger ~1,5 s`);
+        }
+      } finally { await context.close(); }
     });
 
     fs.writeFileSync(path.join(output, 'integration-report.json'), JSON.stringify(report, null, 2));

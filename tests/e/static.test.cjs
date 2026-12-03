@@ -282,12 +282,24 @@ test('cultures — gravures dévoilées au masque clip-path 1,8 s + textes déca
   assert.match(html, /prefers-reduced-motion: reduce\)'\)\.matches \|\| !window\.gsap/);
 });
 
-test('5 pages — header Black (liens ×1.5, font-weight 800) + hover arbre scale 1.06', () => {
+test('5 pages — header liens +50 % (20 px), typo sans Black (500), hover arbre scale 1.06', () => {
   for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
     const html = read(rel);
     assert.match(html, /\.main-nav\{font-size:20px\}/, `${rel}: liens ×1.5 (20 px)`);
-    assert.match(html, /\.main-nav a\{font-weight:800\}/, `${rel}: font-weight 800`);
+    assert.match(html, /\.main-nav a\{font-weight:500\}/, `${rel}: typo sans Black (500)`);
     assert.match(html, /\.brand:hover \.brand-tree,\.brand:focus-visible \.brand-tree\{transform:scale\(1\.06\)\}/, `${rel}: hover arbre scale 1.06`);
+  }
+});
+
+test('5 pages — entrée progressive uniforme (voile + is-entering) et header liquid glass au scroll', () => {
+  for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
+    const html = read(rel);
+    assert.match(html, /\.entry-veil\{/, `${rel}: voile d'entrée`);
+    assert.match(html, /\.is-entering\{transition:none!important\}/, `${rel}: is-entering`);
+    assert.match(html, /duration: \.7/, `${rel}: voile ~700 ms`);
+    assert.match(html, /\.corners\.scrolled\{background:rgba\([^)]+\);-webkit-backdrop-filter:blur\(18px\)/, `${rel}: header glass au scroll`);
+    assert.match(html, /\.corners \.brand\{margin-top:72px;margin-left:40px\}/, `${rel}: arbre à 72 px du haut et du gauche`);
+    assert.match(html, /\.corners\{height:220px\}/, `${rel}: header 220 px (arbre centré)`);
   }
 });
 
@@ -305,23 +317,27 @@ test('boutique — séquence explicite : voile → titre → cartes une par une 
   const html = read('boutique/index.html');
   assert.match(html, /entry-veil/);
   assert.match(html, /stagger: \.4/);
-  assert.match(html, /duration: 1\.4/);
+  assert.match(html, /duration: 1\.5/);
   assert.match(html, /\.to\(head/);
   assert.match(html, /\.to\(cards/);
   assert.match(html, /\.is-entering\{transition:none!important\}/);
 });
 
-test('venir — giant réduit à 20 %, sous-titre lisible', () => {
+test('venir — hero épuré : h1 sr-only non visible, plus de titre géant ni sous-ligne', () => {
   const html = read('venir/index.html');
-  assert.match(html, /\.giant\{font-size:clamp\(11\.2px,0\.9vw,12\.8px\)\}/);
-  assert.match(html, /\.hero \.place\{[^}]*font-size:16px/);
+  assert.match(html, /<h1 class="sr-only">Contact et accès<\/h1>/, 'h1 accessible sr-only');
+  assert.match(html, /\.sr-only\{position:absolute;width:1px;height:1px/);
+  assert.doesNotMatch(html, /class="giant" id="giant"/, 'plus de titre géant visible');
+  assert.doesNotMatch(html, /Eygalières — au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon\.<\/p>/, 'plus de sous-ligne hero');
 });
 
-test('accueil (Kimi) — intro 3 temps, sections 100svh, Eygalières réduit ×0,2', () => {
+test('accueil (Kimi) — intro 3 temps, sections 100svh, #contact CTA + coordonnées au pied', () => {
   const html = read('index.html');
   assert.match(html, /duration: 1\.575/, 'voile photo ~1575 ms (intro 3 temps)');
   assert.match(html, /min-height:100svh/, 'sections 100svh');
-  assert.match(html, /\.s-come \.giant\{[^}]*clamp\(11\.2px,3vw,57\.6px\)/, 'Eygalières landing réduit ×0,2');
+  assert.match(html, /\.s-come\{[^}]*min-height:100svh/, '#contact 100svh');
+  assert.match(html, /Découvrir l'huile/, 'CTA Découvrir l\'huile');
+  assert.doesNotMatch(html, /Contact et accès/, 'plus de titre Contact et accès sur la landing');
 });
 
 /* ---------- Venir (Qwen) ---------- */

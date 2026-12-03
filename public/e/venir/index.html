@@ -417,6 +417,23 @@ main{padding-top:0}
 /* ===== Brief 15 : giant réduit à 20 % de sa taille (comme Kimi sur la landing), sous-titre lisible ===== */
 .giant{font-size:clamp(11.2px,0.9vw,12.8px)}
 @media (max-width:900px){.giant{font-size:7.6px}}
+/* ===== Brief 16 : hero épuré (h1 sr-only), arbre décollé, header liquid glass, typo sans Black ===== */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.entry-veil{position:fixed;inset:0;background:var(--black);z-index:9998;pointer-events:none}
+.is-entering{transition:none!important}
+.corners .brand{align-self:flex-start;margin-top:15px;margin-left:16px}
+.main-nav a{font-weight:500}
+.corners.scrolled{background:rgba(244,239,230,.6);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line);color:var(--ink)}
+@media (max-width:900px){.corners .brand{margin-top:15px;margin-left:8px}}
+/* ===== Brief 16 retouche Julien : arbre à 72 px du haut et du gauche (égal), centré verticalement ===== */
+.corners{height:220px}
+.corners .brand{margin-top:72px;margin-left:40px}
+@media (max-width:900px){
+  .corners{height:128px}
+  .corners .brand{margin-top:36px;margin-left:20px}
+  .brand-tree{height:56px}
+  .main-nav{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -437,8 +454,7 @@ main{padding-top:0}
   <section class="hero" aria-label="Contact et accès">
     <div class="bg"><img src="/e/img/eygalieres.webp" alt="Eygalières et les Alpilles au coucher du soleil" fetchpriority="high"></div>
     <div class="shade"></div>
-    <h1 class="giant" id="giant">Contact et accès</h1>
-    <p class="place">Eygalières — au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon.</p>
+    <h1 class="sr-only">Contact et accès</h1>
   </section>
 
   <div class="come-row">
@@ -633,11 +649,19 @@ document.addEventListener('DOMContentLoaded', () => {
   if (motionOK) {
     document.documentElement.classList.add('mo');
     gsap.registerPlugin(ScrollTrigger);
-    gsap.utils.toArray('.rv').forEach(el => {
-      const group = [...el.parentElement.children].filter(c => c.classList.contains('rv'));
-      el.style.transitionDelay = Math.min(group.indexOf(el) * 80, 240) + 'ms';
-      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') });
-    });
+    /* Entrée progressive uniforme (brief 16) : voile → hero photo → coordonnées/contact stagger ~1,5 s */
+    const veil = document.createElement('div'); veil.className = 'entry-veil'; document.body.appendChild(veil);
+    const title = $('.hero');
+    const content = $$('.rv').filter(el => !title.contains(el));
+    const seq = [title, ...content];
+    seq.forEach(el => el.classList.add('is-entering'));
+    gsap.set(title, { opacity: 0, y: 24 }); gsap.set(content, { opacity: 0, y: 28 });
+    const revealInner = () => title.querySelectorAll('.rv,.rv-img').forEach(e => e.classList.add('in'));
+    const done = () => { seq.forEach(el => { el.classList.remove('is-entering'); el.classList.add('in'); }); gsap.set(seq, { clearProps: 'opacity,transform' }); revealInner(); };
+    gsap.timeline()
+      .to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() })
+      .to(title, { opacity: 1, y: 0, duration: 1, ease: 'power2.out', onStart: revealInner }, '-=.25')
+      .to(content, { opacity: 1, y: 0, duration: 1.5, stagger: .15, ease: 'power2.out', onComplete: done }, '-=.5');
   }
 
   render();

@@ -189,6 +189,23 @@ main{padding-top:0}
   .brand:hover .brand-tree,.brand:focus-visible .brand-tree{transform:scale(1.06)}
 }
 @media (max-width:900px){.main-nav{font-size:12px}}
+/* ===== Brief 16 : arbre décollé de l'angle, header liquid glass au scroll (fond noir), typo sans Black ===== */
+.is-entering{transition:none!important}
+.corners .brand{align-self:flex-start;margin-top:15px;margin-left:16px}
+.main-nav a{font-weight:500}
+.corners.scrolled{background:rgba(12,11,9,.55);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line-d);color:var(--bone)}
+@media (max-width:900px){.corners .brand{margin-top:15px;margin-left:8px}}
+/* ===== Brief 16 retouche Julien : arbre à 72 px du haut et du gauche (égal), centré verticalement ===== */
+.corners{height:220px}
+.corners .brand{margin-top:72px;margin-left:40px}
+.page-intro{padding-top:240px}
+@media (max-width:900px){
+  .corners{height:128px}
+  .corners .brand{margin-top:36px;margin-left:20px}
+  .brand-tree{height:56px}
+  .main-nav{font-size:11px}
+  .page-intro{padding-top:148px}
+}
 </style>
 </head>
 <body>
@@ -281,12 +298,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !window.ScrollTrigger) return;
   document.documentElement.classList.add('mo');
   gsap.registerPlugin(ScrollTrigger);
-  /* Entrée lente (brief 14) : voile noir fondu ~700 ms */
-  const veil = document.createElement('div');
-  veil.className = 'entry-veil';
-  document.body.appendChild(veil);
-  gsap.to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() });
-  $$('.rv, .rv-img').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') }));
+  /* Entrée progressive uniforme (brief 16) : voile → titre → textes stagger ; gravures au scroll (masque) */
+  const veil = document.createElement('div'); veil.className = 'entry-veil'; document.body.appendChild(veil);
+  const title = $('.page-intro');
+  const content = $$('.culture-copy, .prolongement .rv');
+  const seq = [title, ...content];
+  seq.forEach(el => el.classList.add('is-entering'));
+  gsap.set(title, { opacity: 0, y: 24 }); gsap.set(content, { opacity: 0, y: 28 });
+  const revealInner = () => title.querySelectorAll('.rv,.rv-img').forEach(e => e.classList.add('in'));
+  const done = () => { seq.forEach(el => { el.classList.remove('is-entering'); el.classList.add('in'); }); gsap.set(seq, { clearProps: 'opacity,transform' }); revealInner(); };
+  gsap.timeline()
+    .to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() })
+    .to(title, { opacity: 1, y: 0, duration: 1, ease: 'power2.out', onStart: revealInner }, '-=.25')
+    .to(content, { opacity: 1, y: 0, duration: 1.5, stagger: .15, ease: 'power2.out', onComplete: done }, '-=.5');
+  /* gravures : révélation au masque clip-path au scroll (1,8 s) */
+  const covered = new Set(seq);
+  $$('.rv, .rv-img').filter(el => !covered.has(el) && !title.contains(el)).forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') }));
 });
 </script>
 </body>
