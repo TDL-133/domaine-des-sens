@@ -79,6 +79,7 @@ async function revealForCapture(page) {
   await wait(1400);
   /* attendre la fin de l'entrée progressive (plus d'is-entering ni voile) avant audit/capture */
   await page.waitForFunction(() => !document.querySelector('.is-entering') && !document.querySelector('.entry-veil'), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => [...document.querySelectorAll('.rv,.rv-img,.a,.sp')].every(el => +getComputedStyle(el).opacity >= 0.99), null, { timeout: 8000 }).catch(() => {});
 }
 
 /* Capture les clics mailto sans lancer de client mail externe. */
@@ -132,10 +133,10 @@ async function trapMailto(page) {
         const landingGiant = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('contact')).minHeight) >= innerHeight * 0.98);
         assert.equal(landingGiant, true, '#contact 100svh');
         assert.equal(await page.locator('#contact a[href="/e/boutique/"]').count() >= 1, true, 'CTA Découvrir l\'huile dans #contact');
-        assert.equal(await page.locator('footer a[href^="mailto:contact@ledomainedessens.fr"]').count() >= 1, true, 'mailto dans le pied');
-        assert.equal(await page.locator('footer a[href^="https://maps.google.com/"]').count() >= 1, true, 'itinéraire dans le pied');
-        assert.match(await page.locator('footer').textContent(), /433 chemin de Tourredon/, 'adresse dans le pied');
-        checks.push('sections 100svh, #contact CTA boutique, coordonnées dans le pied');
+        assert.equal(await page.locator('#contact a[href^="mailto:contact@ledomainedessens.fr"]').count() >= 1, true, 'mailto en bas de landing');
+        assert.equal(await page.locator('#contact a[href^="https://maps.google.com/"]').count() >= 1, true, 'itinéraire en bas de landing');
+        assert.match(await page.locator('#contact').textContent(), /433 chemin de Tourredon/, 'adresse en bas de landing');
+        checks.push('sections 100svh, #contact CTA boutique, coordonnées en bas de landing');
 
         /* Défilement natif libre : plusieurs wheel déplacent réellement la page, dans les deux sens */
         await page.mouse.move(700, 420);

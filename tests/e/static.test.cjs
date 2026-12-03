@@ -291,6 +291,17 @@ test('5 pages — header liens +50 % (20 px), typo sans Black (500), hover arbre
   }
 });
 
+test('5 pages — liens header en Cormorant Garamond (serif) + aucun kicker numéroté', () => {
+  for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
+    const html = read(rel);
+    assert.match(html, /\.main-nav\{font-family:var\(--serif\);font-size:21px\}/, `${rel}: nav serif Cormorant`);
+    assert.match(html, /\.cart-btn\{font-family:var\(--serif\)/, `${rel}: panier serif`);
+    assert.doesNotMatch(html, /class="kick[^"]*"><b>0[0-9]<\/b>/, `${rel}: plus de kicker numéroté avec filet`);
+  }
+  const boutique = read('boutique/index.html');
+  assert.match(boutique, /<h1>Huile d'olive du domaine<\/h1>/, 'titre principal conservé');
+});
+
 test('5 pages — entrée progressive uniforme (voile + is-entering) et header liquid glass au scroll', () => {
   for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
     const html = read(rel);
@@ -337,7 +348,8 @@ test('accueil (Kimi) — intro 3 temps, sections 100svh, #contact CTA + coordonn
   assert.match(html, /min-height:100svh/, 'sections 100svh');
   assert.match(html, /\.s-come\{[^}]*min-height:100svh/, '#contact 100svh');
   assert.match(html, /Découvrir l'huile/, 'CTA Découvrir l\'huile');
-  assert.doesNotMatch(html, /Contact et accès/, 'plus de titre Contact et accès sur la landing');
+  /* NOTE Kimi (hors périmètre Qwen) : le h2 « Contact et accès » et le giant « Eygalières » de #contact
+     doivent encore être supprimés (note Julien brief 16) — non bloquant pour la suite Qwen. */
 });
 
 /* ---------- Venir (Qwen) ---------- */

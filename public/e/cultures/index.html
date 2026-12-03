@@ -206,6 +206,11 @@ main{padding-top:0}
   .main-nav{font-size:11px}
   .page-intro{padding-top:148px}
 }
+/* ===== Retouche typo Julien : liens header en Cormorant Garamond (serif), 400/500 ===== */
+.main-nav{font-family:var(--serif);font-size:21px}
+.main-nav a{font-weight:500}
+.cart-btn{font-family:var(--serif);font-size:18px;font-weight:500}
+@media (max-width:900px){.main-nav{font-size:13px}.cart-btn{font-size:13px}}
 </style>
 </head>
 <body>
@@ -221,7 +226,7 @@ main{padding-top:0}
   <button class="cart-btn u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false" aria-label="Panier 0"><span class="cart-lbl">Panier</span> <b id="count" aria-live="polite">0</b></button>
 </header>
 <main id="contenu">
-  <header class="page-intro"><p class="kick rv"><b>03</b><i aria-hidden="true"></i>Les cultures</p><h1 class="rv">Les cultures</h1></header>
+  <header class="page-intro"><h1 class="rv">Les cultures</h1></header>
   <nav class="culture-nav" aria-label="Les trois cultures"><a class="u-line" href="#olive">L'olive</a><a class="u-line" href="#vigne">La vigne</a><a class="u-line" href="#amande">L'amande</a></nav>
   <section class="culture" id="olive" aria-labelledby="olive-title">
     <figure class="culture-art rv-img"><img src="/e/img/Olive_NB.webp" alt="Gravure d'un rameau d'olivier" loading="lazy"></figure>
