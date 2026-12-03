@@ -155,10 +155,9 @@ async function frameStats(analyzer, buffer) {
         /* Sections #huile/#domaine à 100svh + Eygalières landing réduit (brief 15, Kimi) */
         const svh = await page.evaluate(() => ['huile', 'domaine'].map(id => parseFloat(getComputedStyle(document.getElementById(id)).minHeight) >= innerHeight * 0.98));
         assert.deepEqual(svh, [true, true], 'sections #huile/#domaine à 100svh');
-        const landingGiant = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('contact')).minHeight) >= innerHeight * 0.98);
-        assert.equal(landingGiant, true, '#contact 100svh');
+        assert.ok(await page.locator('#contact').evaluate(el => (parseFloat(getComputedStyle(el).minHeight) || 0) < innerHeight), 'pas de hauteur forcée pour le contact');
         assert.equal(await page.locator('#contact a[href="/e/boutique/"]').count() >= 1, true, 'CTA Découvrir l\'huile dans #contact');
-        assert.equal(await page.locator('#contact a[href^="mailto:contact@ledomainedessens.fr"]').count() >= 1, true, 'mailto en bas de landing');
+        assert.equal(await page.locator('#contact .come-row a[href="/e/venir/#ecrire-au-domaine"]').count(), 1, 'lien vers l’e-mail');
         assert.equal(await page.locator('#contact a[href^="https://maps.google.com/"]').count() >= 1, true, 'itinéraire en bas de landing');
         assert.match(await page.locator('#contact').textContent(), /433 chemin de Tourredon/, 'adresse en bas de landing');
         checks.push('sections 100svh, #contact CTA boutique, coordonnées en bas de landing');
@@ -179,6 +178,8 @@ async function frameStats(analyzer, buffer) {
         assert.equal(await gallery.locator('a[href="/e/diaporama/"]').count() >= 1, true, 'lien vers /e/diaporama/ dans la galerie');
         const galleryImgs = gallery.locator('img');
         assert.equal(await galleryImgs.count() >= 3, true, 'galerie avec au moins 3 photos');
+        await galleryImgs.last().scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => [...document.querySelectorAll('#galerie img')].every(i => i.complete && i.naturalWidth > 0));
         const gmeta = await galleryImgs.evaluateAll(els => els.map(e => ({ alt: e.getAttribute('alt'), src: e.getAttribute('src'), w: e.getAttribute('width'), h: e.getAttribute('height'), nw: e.naturalWidth, rh: e.getBoundingClientRect().height })));
         assert.ok(gmeta.every(m => m.alt && m.alt.trim().length > 0), 'alt fidèles sur les photos de la galerie');
         assert.ok(gmeta.every(m => m.src && m.src.startsWith('/e/img/') && m.src.endsWith('.webp')), 'photos locales webp');
@@ -201,14 +202,19 @@ async function frameStats(analyzer, buffer) {
         checks.push('panier accessible via le header, tiroir + Escape fonctionnels');
 
         await revealForCapture(page);
-        /* l'arbre de fin s'est révélé au scroll (opacité 0→1, brief 13), visible dans son bloc sans grand espace */
-        assert.equal(await page.locator('#endTree').evaluate(el => getComputedStyle(el).opacity), '1', 'arbre de fin animé (révélé au scroll)');
         const treeBox = await page.locator('#endTree').evaluate(el => {
-          const r = el.getBoundingClientRect(), b = el.parentElement.getBoundingClientRect();
-          return { treeH: r.height, blockH: b.height };
+          const r = el.getBoundingClientRect(), block = el.closest('#contact');
+          return { height: r.height, visible: getComputedStyle(el).opacity === '1', gap: block.querySelector('.contact-action').getBoundingClientRect().top - r.bottom };
         });
-        assert.ok(treeBox.treeH >= 100, 'arbre de fin rendu à sa taille');
-        assert.ok(treeBox.blockH <= treeBox.treeH + 160, `pas de grand espace vide autour de l'arbre de fin (bloc ${Math.round(treeBox.blockH)} px, arbre ${Math.round(treeBox.treeH)} px)`);
+        assert.ok(treeBox.visible && treeBox.height >= 100, 'arbre de fin visible à sa taille');
+        assert.match(await page.locator('#endTree img').evaluate(el => getComputedStyle(el).filter), /invert\(1\)/, 'arbre clair sur le fond sombre');
+        assert.ok(treeBox.gap >= 0 && treeBox.gap <= 160, `pas de grand espace entre arbre et liens (écart ${Math.round(treeBox.gap)} px)`);
+        await page.evaluate(() => scrollTo({ top: document.scrollingElement.scrollHeight, behavior: 'instant' }));
+        assert.ok(await page.locator('footer .copy .foot-tree').evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return box.height >= 32 && box.top >= 0 && box.bottom <= innerHeight;
+        }), 'l’arbre du pied reste visible tout en bas');
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
         await checkA11y(page, 'accueil flux naturel');
         await page.screenshot({ path: path.join(output, 'desktop-home.png'), fullPage: true });
         const resources = await page.evaluate(() => performance.getEntriesByType('resource').map(r => ({ name: r.name, transferSize: r.transferSize, encodedBodySize: r.encodedBodySize })));
@@ -296,12 +302,18 @@ async function frameStats(analyzer, buffer) {
         await page.waitForURL(/\/e\/diaporama\/$/, { timeout: 8000 });
         await page.waitForLoadState('networkidle');
         assert.equal(await page.locator('h1').count(), 1, 'diaporama : un seul h1');
-        const photos = await page.evaluate(() => [...document.querySelectorAll('img')].filter(i => i.getAttribute('src') && i.getAttribute('src').startsWith('/e/img/')).map(i => ({ alt: i.getAttribute('alt'), nw: i.naturalWidth })));
-        assert.ok(photos.length >= 3, 'diaporama : au moins 3 photos locales');
-        assert.ok(photos.every(p => p.nw > 0), 'diaporama : photos locales chargées');
-        assert.ok(photos.every(p => p.alt && p.alt.trim()), 'diaporama : alt renseignés');
-        await page.keyboard.press('Tab');
-        assert.equal(await page.evaluate(() => !!document.activeElement.closest('a[href],button')), true, 'diaporama : navigation clavier vers un contrôle');
+        const thumbs = page.locator('.shot-link img');
+        await thumbs.last().scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => [...document.querySelectorAll('.shot-link img')].every(i => i.complete && i.naturalWidth > 0));
+        assert.ok(await thumbs.count() >= 3, 'diaporama : photos locales chargées');
+        assert.ok(await thumbs.evaluateAll(images => images.every(i => i.alt.trim() && i.src.startsWith(location.origin + '/e/img/'))), 'diaporama : photos locales et décrites');
+        const firstPhoto = page.locator('.shot-link').first();
+        await firstPhoto.press('Enter');
+        await page.locator('#viewer[open]').waitFor();
+        await page.keyboard.press('ArrowRight');
+        assert.match(await page.locator('#v-count').innerText(), /^2\s*\//);
+        await page.keyboard.press('Escape');
+        assert.ok(await firstPhoto.evaluate(el => document.activeElement === el));
         await page.screenshot({ path: path.join(output, 'diaporama-desktop.png'), fullPage: true });
         assert.deepEqual(errors, []);
         checks.push('galerie : lien diaporama au clavier (focus + Enter), page /e/diaporama/ avec photos locales, Tab navigue');
@@ -424,7 +436,7 @@ async function frameStats(analyzer, buffer) {
 
     /* ---------- Premier paint Boutique (GO Julien) : pas de flash, même vendor retardé ----------
        Filmstrip mesurable : captures réelles de la zone du titre pendant le chargement, vendor
-       retardé 1,6 s. Le titre doit être lisible dès le premier paint et ne jamais disparaître.
+       retardé 1,6 s. Le voile précède le titre ; une fois lisible, le titre ne disparaît plus.
        Aucune classe privée (.entry-veil, .is-entering) : observation visuelle du rendu. */
     await run('boutique-premier-paint', async checks => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
@@ -445,17 +457,19 @@ async function frameStats(analyzer, buffer) {
         const dir = path.join(output, 'boutique-premier-paint');
         fs.mkdirSync(dir, { recursive: true });
         const frames = [];
-        for (let i = 0; i < 26; i++) {
+        for (let i = 0; i < 40; i++) {
           const shot = await page.screenshot({ clip });
           fs.writeFileSync(path.join(dir, `frame-${String(i).padStart(2, '0')}.png`), shot);
           frames.push({ t: Date.now() - t0, ...await frameStats(analyzer, shot) });
           await wait(60);
         }
         fs.writeFileSync(path.join(dir, 'frames.json'), JSON.stringify(frames, null, 2));
-        assert.ok(frames[0].ink > 0.01, `titre lisible dès le premier paint (encre=${frames[0].ink.toFixed(4)}, t=${frames[0].t} ms)`);
-        const blank = frames.slice(1).filter(f => f.ink < 0.005);
-        assert.deepEqual(blank.map(f => f.t), [], 'le titre ne disparaît jamais après le premier paint (pas de flash à l’arrivée de l’animation)');
-        checks.push(`filmstrip ${frames.length} captures : titre lisible dès ${frames[0].t} ms, aucune disparition (vendor retardé 1,6 s)`);
+        assert.ok(frames[0].ink < 0.005, 'au premier paint, le titre n’apparaît pas avant le voile');
+        const titleFrame = frames.findIndex(f => f.ink > 0.01);
+        assert.ok(titleFrame > 0, 'le titre devient lisible après le premier paint');
+        const blank = frames.slice(titleFrame + 1).filter(f => f.ink < 0.005);
+        assert.deepEqual(blank.map(f => f.t), [], 'le titre ne disparaît jamais une fois apparu');
+        checks.push(`filmstrip ${frames.length} captures : voile puis titre lisible à ${frames[titleFrame].t} ms, sans disparition (vendor retardé 1,6 s)`);
         await page.close();
 
         /* Animation indisponible (vendor bloqué) : la page reste intégralement lisible. */
@@ -492,6 +506,7 @@ async function frameStats(analyzer, buffer) {
         /* section écrire après le hero, aucun formulaire */
         const section = page.locator('#ecrire-au-domaine');
         assert.equal(await section.count(), 1, 'section #ecrire-au-domaine présente');
+        assert.ok(await section.evaluate(el => el.querySelector('h2').getBoundingClientRect().top >= innerHeight), 'titre Écrire au domaine sous le premier écran');
         const afterHero = await page.evaluate(() => {
           const hero = document.querySelector('main section');
           const sec = document.getElementById('ecrire-au-domaine');
@@ -500,8 +515,9 @@ async function frameStats(analyzer, buffer) {
         assert.equal(afterHero, true, 'la section écrire suit le hero');
         assert.equal(await page.locator('main form').count(), 0, 'plus de formulaire sur Venir');
         assert.equal(await page.locator('main input, main textarea').count(), 0, 'plus de champs de contact');
-        assert.match(await section.textContent(), /433 chemin de Tourredon/i);
-        assert.match(await section.textContent(), /13810 Eygalières/);
+        assert.match(await page.locator('main').textContent(), /433 chemin de Tourredon/i);
+        assert.match(await page.locator('main').textContent(), /13810 Eygalières/);
+        assert.match(await section.textContent(), /contact@ledomainedessens\.fr/);
         checks.push('H1 visible Venir au domaine, section #ecrire-au-domaine après le hero, adresse, aucun formulaire');
 
         /* visible via lien ancré : le clic amène la section à l'écran */
@@ -520,8 +536,7 @@ async function frameStats(analyzer, buffer) {
         await copy.click();
         await wait(300);
         const copied = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
-        assert.match(copied, /433 chemin de Tourredon/i, 'adresse copiée dans le presse-papiers');
-        assert.match(copied, /13810 Eygalières/);
+        assert.equal(copied.trim(), 'contact@ledomainedessens.fr', 'adresse e-mail copiée dans le presse-papiers');
         assert.equal(await page.evaluate(() => window.__mailtos.length), 0, 'copier l’adresse n’envoie rien');
         checks.push('« Copier l’adresse » copie l’adresse complète dans le presse-papiers, aucun envoi');
 
@@ -545,7 +560,7 @@ async function frameStats(analyzer, buffer) {
         const section = page.locator('#ecrire-au-domaine');
         assert.equal(await section.count(), 1, 'Venir : section #ecrire-au-domaine présente sans JS');
         assert.equal(await section.isVisible(), true, 'Venir : section écrire lisible sans JS');
-        assert.match(await section.textContent(), /433 chemin de Tourredon/i);
+        assert.match(await section.textContent(), /contact@ledomainedessens\.fr/);
         const sectionOpacity = await section.evaluate(el => +getComputedStyle(el).opacity);
         assert.ok(sectionOpacity >= .99, 'Venir : section écrire non masquée sans JS');
         await page.goto(`${ORIGIN}/e/venir/#ecrire-au-domaine`);

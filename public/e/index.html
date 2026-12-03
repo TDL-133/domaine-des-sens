@@ -304,9 +304,9 @@ body.flat{overflow:auto}
 .on-light .brand-tree .brand-mark{filter:none}
 .tree-divider{display:flex;align-items:center;justify-content:center;height:72px;padding:0 var(--gutter);background:var(--black);color:var(--bone)}
 .tree-divider img{width:auto;height:28px;opacity:1;filter:brightness(0) invert(1)}
-.end-tree img{width:100%;height:auto;opacity:1}
+.end-tree img{width:100%;height:auto;opacity:1;filter:brightness(0) invert(1)}
 .end-tree svg{display:block;width:100%;height:auto}
-.foot-brand .foot-tree{width:auto;height:32px;margin-bottom:12px;opacity:.72}
+.foot .foot-tree{width:auto;height:38px;opacity:.85}
 /* Flux naturel — quatre sections, sans scène fixe ni interception du défilement. */
 .scene{position:relative;inset:auto;height:auto;min-height:0;visibility:visible;overflow:hidden}
 .s-home{min-height:100vh;min-height:100svh;display:flex;background:var(--black)}
@@ -359,12 +359,12 @@ body.flat{overflow:auto}
 .foot-cols ul{list-style:none;display:grid;gap:4px}
 .foot-cols a,.foot-cols button{display:inline-block;padding:12px 0;font-size:14px}
 .foot a:hover,.foot button:hover{color:var(--ink)}
-.foot .copy{border-top:1px solid var(--line);padding-top:24px;font-size:13px}
+.foot .copy{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:16px;font-size:13px}
 /* Arrêt doux par blocs après le premier écran : snap natif de proximité, sans interception roue/tactile/clavier.
    Seuls les blocs d'un écran (#huile, #domaine) s'arrêtent ; galerie, contact et pied restent libres (contenu long, ancres, fin de page). */
 @media (prefers-reduced-motion: no-preference) {
   html{scroll-snap-type:y proximity}
-  .s-shop,.s-dom{scroll-snap-align:start}
+  .s-home,.s-shop,.s-dom{scroll-snap-align:start}
 }
 @media (max-width:900px){
   html{scroll-padding-top:64px}
@@ -385,7 +385,7 @@ body.flat{overflow:auto}
   .s-come{padding-top:64px}
   .s-come .end-tree{margin-bottom:20px}
   .s-come .come-row{grid-template-columns:1fr;padding:32px 24px 48px;gap:24px}
-  .foot{padding:56px 24px 88px}
+  .foot{padding:56px 24px 32px}
   .foot-cols{grid-template-columns:1fr;gap:24px}
 }
 @media (max-width:360px){
@@ -393,7 +393,7 @@ body.flat{overflow:auto}
   .home-content{padding-left:20px;padding-right:20px}
 }
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  html{scroll-behavior:auto;scroll-snap-type:none}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .bg img{will-change:auto}
   .brand-tree:hover .brand-mark,.brand-tree:focus-visible .brand-mark{transform:none}
 }
@@ -464,12 +464,12 @@ body.flat{overflow:auto}
     </div>
     <div class="come-row">
       <div class="a"><p class="lbl">Le domaine</p><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
-      <div class="a"><p class="lbl">Écrire au domaine</p><a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
+      <div class="a"><p class="lbl">Écrire au domaine</p><a class="u-line" href="/e/venir/#ecrire-au-domaine">contact@ledomainedessens.fr</a></div>
       <div class="a"><p class="lbl">Venir</p><p class="n">Au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon.</p><a class="btn-glass" href="https://maps.google.com/?q=433+Chemin+de+Tourredon+13810+Eygalieres" target="_blank" rel="noopener">Itinéraire</a></div>
     </div>
     <footer class="foot">
       <div class="foot-top">
-        <div class="foot-brand"><img class="foot-tree" src="/e/img/arbre.svg" alt="" width="29" height="32"><a class="brand u-line" href="/e/">Le Domaine des Sens</a><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
+        <div class="foot-brand"><a class="brand u-line" href="/e/">Le Domaine des Sens</a><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
         <a class="u-line" href="/e/venir/#ecrire-au-domaine">contact@ledomainedessens.fr</a>
       </div>
       <nav class="foot-cols" aria-label="Plan du site">
@@ -477,7 +477,7 @@ body.flat{overflow:auto}
         <div><p class="lbl">Boutique</p><ul><li><a class="u-line" href="/e/boutique/">Boutique</a></li><li><button class="u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier</button></li></ul></div>
         <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="/e/venir/#ecrire-au-domaine">E-mail</a></li></ul></div>
       </nav>
-      <p class="copy">© 2026 Le Domaine des Sens</p>
+      <p class="copy">© 2026 Le Domaine des Sens <img class="foot-tree" src="/e/img/arbre.svg" alt="" width="56" height="38"></p>
     </footer>
   </section>
 </main>
@@ -607,20 +607,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!reduce && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
-    const endTree = $('#endTree');
-    gsap.set(endTree, { opacity: 0 });
-    ScrollTrigger.create({
-      trigger: endTree,
-      start: 'top 88%',
-      once: true,
-      onEnter: () => mountLogo(endTree).then(L => {
-        gsap.set(endTree, { opacity: 1 });
-        if (!L) return;
-        L.hideAll();
-        return L.play({ speed: 1.2 });
-      })
-    });
-
     const visual = el => ({ el, media: true }), copy = el => ({ el, media: false });
     const sequence = (trigger, items, start = 'top 78%') => {
       const valid = items.filter(item => item.el);

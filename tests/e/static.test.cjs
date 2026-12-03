@@ -93,7 +93,7 @@ for (const { rel, url, active, lane } of PAGES) {
     assert.ok(footer, 'pas de <footer>');
     assert.match(footer[0], /433 chemin de Tourredon/i);
     assert.match(footer[0], /13810 Eygalières/);
-    assert.match(footer[0], /mailto:contact@ledomainedessens\.fr/);
+    assert.match(footer[0], /href="\/e\/venir\/#ecrire-au-domaine"[^>]*>\s*contact@ledomainedessens\.fr\s*<\/a>/);
     assert.match(footer[0], /href="\/e\/mentions-legales\/"/);
     assert.match(footer[0], /<a[^>]*href="\/e\/venir\/#ecrire-au-domaine"[^>]*>\s*E-mail\s*<\/a>/, 'lien E-mail du pied vers la section écrire de Venir');
   });
@@ -367,14 +367,15 @@ test('venir — H1 visible « Venir au domaine », section #ecrire-au-domaine ap
   assert.match(html, /href="(?:\/e\/venir\/)?#ecrire-au-domaine"/, 'lien ancré vers la section écrire');
 });
 
-test('accueil (Kimi) — intro 3 temps, sections 100svh, #contact CTA + coordonnées au pied', () => {
+test('accueil — intro 3 temps, #contact compact avec arbre et deux CTA', () => {
   const html = read('index.html');
   assert.match(html, /duration: 1\.575/, 'voile photo ~1575 ms (intro 3 temps)');
-  assert.match(html, /min-height:100svh/, 'sections 100svh');
-  assert.match(html, /\.s-come\{[^}]*min-height:100svh/, '#contact 100svh');
-  assert.match(html, /Découvrir l'huile/, 'CTA Découvrir l\'huile');
-  /* NOTE Kimi (hors périmètre Qwen) : le h2 « Contact et accès » et le giant « Eygalières » de #contact
-     doivent encore être supprimés (note Julien brief 16) — non bloquant pour la suite Qwen. */
+  const contact = html.match(/<section[^>]*id="contact"[\s\S]*?<footer/)?.[0];
+  assert.ok(contact, 'section contact avant le pied');
+  assert.doesNotMatch(html, /\.s-come\{[^}]*min-height:100svh/, 'pas de hauteur forcée pour le contact');
+  assert.match(contact, /id="endTree"/);
+  assert.match(contact, /Découvrir l'huile/);
+  assert.match(contact, /Découvrir la ville/);
 });
 
 /* ---------- Venir (Qwen) ---------- */
@@ -398,7 +399,8 @@ test('venir — adresse + « Copier l’adresse », aucun formulaire, lisible sa
 test('diaporama (Kimi) — galerie complète : photos locales avec alt, pied E-mail ancré', () => {
   const html = read('diaporama/index.html');
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'un seul h1');
-  const imgs = html.replace(/<script[\s\S]*?<\/script>/g, '').match(/<img\b[^>]*>/g) || [];
+  const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] || '';
+  const imgs = main.match(/<img\b[^>]*>/g) || [];
   assert.ok(imgs.length >= 3, 'au moins 3 photos');
   for (const img of imgs) {
     assert.match(img, /src="\/e\/img\/[^"]+\.(?:webp|svg)"/, 'photo locale webp/svg');
