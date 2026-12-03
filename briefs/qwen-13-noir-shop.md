@@ -1,0 +1,8 @@
+# Brief 13 — Qwen : boutique habillage NOIR + arbre header + tests
+
+[de S11] Périmètre : les 5 pages intérieures + `tests/` + `reports/qwen-noir-shop.md`. PAS `public/e/index.html` (Kimi y fait 6 retouches : CTA huile supprimé, phrase AOP supprimée, un seul cadre glass, pause logo 2,5 s, arbre de fin animé, arbre header 76 px).
+
+1. **Boutique en habillage noir** (comme la landing d'avant) : fond `--black` #0c0b09, textes bone/d2, cartes produits en version sombre élégante (fond carte sombre légèrement relevé ou filet, images inchangées, prix/format lisibles), boutons primaires inversés (bone sur noir), configurateur retiré précédemment : ne pas le réintroduire. **STRUCTURE STRICTEMENT INCHANGÉE** : ordre 25/50/2 L, +/− par carte, confirmation, « Voir le panier », commande e-mail, usages, tiroir panier (peut rester clair si cohérent, au choix le plus propre). Habillage = couleurs/fonds/bordures UNIQUEMENT. Les autres pages (domaine/venir/cultures/mentions) gardent leur thème actuel.
+2. **Arbre header 76 px** sur les 4 autres pages intérieures (cohérence avec Kimi ; mobile ~48-56 px).
+3. **Tests** : adapte `tests/e/` : landing sans CTA « Découvrir nos huiles » et sans la phrase AOP (garde l'évocation photo + un seul cadre glass), pause logo ~2,5 s + intro skippable toujours OK, boutique sombre (contraste axe AA à vérifier spécialement), arbre de fin animé. Rejoue `node --test cart.test.cjs static.test.cjs` + intégration jusqu'au vert. Ne modifie pas le code de l'accueil : note pour Kimi ce qui casse éventuellement.
+4. `reports/qwen-noir-shop.md` : fait + résultats + captures boutique sombre + accueil. 2 lignes max.
