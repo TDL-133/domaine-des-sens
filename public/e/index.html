@@ -143,7 +143,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .more{display:inline-block;margin-top:20px;font-size:13px;color:var(--bone)}
 .scene-link{position:absolute;z-index:4;font-size:13px;color:var(--ink)}
 .s-home .bg img{object-position:50% 68%}
-.s-home .shade{background:var(--home-shade)}
 .s-home .clip{position:absolute;inset:0;will-change:clip-path}
 .home-logo{position:absolute;left:50%;top:46%;width:min(var(--logo-home-max),48vw);transform:translate(-50%,-50%);color:#fff}
 .home-logo svg,.foot-logo svg{width:100%;height:auto;display:block}
@@ -215,8 +214,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .add .pr{font-variant-numeric:tabular-nums;white-space:nowrap}
 .assur{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;font-size:13px;color:var(--d2)}
 .s-come{display:flex;flex-direction:column;justify-content:flex-end}
-.giant{display:block;font:500 var(--text-giant)/var(--leading-giant) var(--serif);text-align:center;padding:0 var(--gutter-giant);white-space:nowrap}
-.giant .m{padding-bottom:.14em;margin-bottom:-.14em}
 .come-row{display:grid;grid-template-columns:var(--visit-columns);gap:var(--gap-visit);padding:56px var(--gutter) 48px;border-top:1px solid var(--line-d);margin-top:48px}
 .come-row .lbl{font-size:13px;color:var(--d2);margin-bottom:10px}
 .come-row address{font:500 26px/1.25 var(--serif);font-style:normal}
@@ -287,7 +284,6 @@ body.flat{overflow:auto}
   .s-shop .wrap{grid-template-columns:1fr;gap:12px;padding:80px 20px 24px;align-content:center}
   .stage{justify-self:center;width:min(24vh,100%)}.panel{padding:20px;max-width:none}
   .panel .lead,.assur{display:none}.panel h2{font-size:32px;margin-bottom:12px}
-  .giant{font-size:var(--text-giant)}
   .come-row{grid-template-columns:1fr;gap:20px;padding:28px 24px;margin-top:24px}
   .come-row address{font-size:22px}.foot{padding:0 24px 32px;flex-wrap:wrap}.foot ul{display:flex}.foot-address,.foot-mail{display:none}
 }
@@ -308,18 +304,17 @@ body.flat{overflow:auto}
 .on-light .brand-tree .brand-mark{filter:none}
 .tree-divider{display:flex;align-items:center;justify-content:center;height:72px;padding:0 var(--gutter);background:var(--black);color:var(--bone)}
 .tree-divider img{width:auto;height:28px;opacity:1;filter:brightness(0) invert(1)}
-.end-divider{height:200px}
-.end-tree{width:150px;min-height:164px;color:var(--bone)}
 .end-tree img{width:100%;height:auto;opacity:1}
 .end-tree svg{display:block;width:100%;height:auto}
 .foot-brand .foot-tree{width:auto;height:32px;margin-bottom:12px;opacity:.72}
 /* Flux naturel — quatre sections, sans scène fixe ni interception du défilement. */
 .scene{position:relative;inset:auto;height:auto;min-height:0;visibility:visible;overflow:hidden}
 .s-home{min-height:100vh;min-height:100svh;display:flex;background:var(--black)}
-.s-home .shade{background:linear-gradient(0deg,rgba(12,11,9,.46),rgba(12,11,9,.06) 72%),var(--home-shade)}
+/* Photo de héros sans voile général : seul le bas de l'image (titre) reçoit un fond local. */
+.s-home .shade{background:linear-gradient(0deg,rgba(12,11,9,.6),rgba(12,11,9,.24) 28%,rgba(12,11,9,0) 54%)}
 .home-content{position:relative;z-index:2;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:100vh;min-height:100svh;padding:128px var(--gutter) 88px;transition:opacity .3s var(--ease)}
 .intro-on .home-content{opacity:0;pointer-events:none}
-.home-content h1{max-width:11ch;font-size:clamp(48px,7vw,96px);line-height:.98;letter-spacing:-.025em;text-wrap:balance}
+.home-content h1{max-width:11ch;font-size:clamp(48px,7vw,96px);line-height:.98;letter-spacing:-.025em;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.4)}
 .home-subtitle{max-width:43ch;margin-top:24px;font-size:clamp(16px,1.5vw,20px);line-height:1.55;color:var(--bone);text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .oil-cta{font:500 clamp(30px,3.5vw,48px)/1.1 var(--serif);text-wrap:balance}
 .s-home .home-place{position:static;margin-top:24px;font-size:13px;color:var(--bone);opacity:.85}
@@ -329,11 +324,13 @@ body.flat{overflow:auto}
 .stage{width:min(100%,calc(var(--stage-max) * 1.35),calc(100svh - 136px));justify-self:end}
 .panel{position:relative;z-index:1}
 .panel h2{font-size:clamp(36px,3.5vw,48px);text-wrap:balance}
-.s-gallery{position:relative;padding:0;background:var(--black)}
-.gallery-head{position:absolute;z-index:2;top:40px;left:var(--gutter);right:var(--gutter);text-align:center;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.75)}
-.gallery-head h2{font-size:clamp(40px,5vw,64px);letter-spacing:-.02em;text-wrap:balance}
-.gallery-item{position:relative;height:100vh;height:100svh;overflow:hidden}
-.gallery-item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,9,.21),transparent 30%);pointer-events:none}
+/* Galerie courte : trois visuels en ligne (pas pleine page), chargement différé, lien vers le diaporama. */
+.s-gallery{position:relative;padding:88px var(--gutter) 56px;background:var(--black)}
+.gallery-head{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:28px}
+.gallery-head h2{font-size:clamp(32px,3.6vw,52px);letter-spacing:-.02em;text-wrap:balance}
+.gallery-more{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--bone)}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gallery-item{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:2px;background:#15130f}
 .gallery-item img{width:100%;height:100%;object-fit:cover}
 .s-dom{display:flex;align-items:center;min-height:100vh;min-height:100svh;padding:120px var(--gutter);background:var(--black)}
 .s-dom .shade{background:linear-gradient(90deg,rgba(12,11,9,.47),rgba(12,11,9,.31) 55%,rgba(12,11,9,.09))}
@@ -345,13 +342,13 @@ body.flat{overflow:auto}
 .s-dom .facts div span{display:block;margin-top:8px}
 .facts-link{transition:opacity .2s var(--ease)}
 .facts-link:hover,.facts-link:focus-visible{opacity:.82}
-.s-come{display:flex;flex-direction:column;justify-content:flex-start;min-height:100vh;min-height:100svh;padding:64px 0 0;background:var(--black)}
+/* Dernier ensemble compact : grand arbre, titre, deux CTA, coordonnées puis pied, sans min-height ni vide résiduel. */
+.s-come{display:flex;flex-direction:column;justify-content:flex-start;padding:64px 0 0;background:var(--black)}
+.s-come .end-tree{align-self:center;width:150px;min-height:164px;margin:0 auto 28px;color:var(--bone)}
 .contact-title{padding:0 var(--gutter);font-size:clamp(42px,6vw,80px);letter-spacing:-.02em;text-align:center;text-wrap:balance}
-.contact-action{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px 36px;min-height:100px;padding:24px var(--gutter);text-align:center}
-.s-come .giant{margin-top:32px;font-size:clamp(3.36px,.9vw,17.28px)}
-.s-come .come-row{padding:56px var(--gutter) 64px;margin-top:48px}
+.contact-action{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px 36px;padding:12px var(--gutter) 0;text-align:center}
+.s-come .come-row{padding:36px var(--gutter) 56px;margin-top:36px}
 .s-come .btn-glass{border:1px solid var(--line-d)}
-.s-come .foot{margin-top:auto}
 .s-come .btn-glass:hover{background:var(--bone);color:var(--ink)}
 .foot{display:grid;grid-template-columns:1fr;gap:32px;padding:64px var(--gutter) 48px;border-top:1px solid var(--line);background:var(--paper);color:var(--ink-2);font-size:13px}
 .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 32px}
@@ -363,6 +360,12 @@ body.flat{overflow:auto}
 .foot-cols a,.foot-cols button{display:inline-block;padding:12px 0;font-size:14px}
 .foot a:hover,.foot button:hover{color:var(--ink)}
 .foot .copy{border-top:1px solid var(--line);padding-top:24px;font-size:13px}
+/* Arrêt doux par blocs après le premier écran : snap natif de proximité, sans interception roue/tactile/clavier.
+   Seuls les blocs d'un écran (#huile, #domaine) s'arrêtent ; galerie, contact et pied restent libres (contenu long, ancres, fin de page). */
+@media (prefers-reduced-motion: no-preference) {
+  html{scroll-snap-type:y proximity}
+  .s-shop,.s-dom{scroll-snap-align:start}
+}
 @media (max-width:900px){
   html{scroll-padding-top:64px}
   .brand-tree{width:82.04px;height:56px;margin:36px 0 0 20px;padding-top:0}
@@ -377,12 +380,11 @@ body.flat{overflow:auto}
   .s-dom{padding:96px 24px}
   .s-dom .txt{position:relative;inset:auto;transform:none;max-width:var(--reading-max)}
   .s-dom .facts{gap:24px;margin-top:32px}
-  .s-gallery{padding:0}
-  .gallery-head{top:32px;left:20px;right:20px}
-  .gallery-item{height:100svh}
+  .s-gallery{padding:72px 20px 48px}
+  .gallery-grid{grid-template-columns:1fr;gap:12px}
   .s-come{padding-top:64px}
-  .s-come .giant{font-size:clamp(3.36px,.9vw,7.68px);margin-top:24px}
-  .s-come .come-row{grid-template-columns:1fr;padding:48px 24px;gap:28px}
+  .s-come .end-tree{margin-bottom:20px}
+  .s-come .come-row{grid-template-columns:1fr;padding:32px 24px 48px;gap:24px}
   .foot{padding:56px 24px 88px}
   .foot-cols{grid-template-columns:1fr;gap:24px}
 }
@@ -443,22 +445,23 @@ body.flat{overflow:auto}
   </section>
   <div class="tree-divider" aria-hidden="true"><img src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
   <section class="scene s-gallery" id="galerie" aria-labelledby="galerie-title">
-    <div class="gallery-head"><h2 class="sp" id="galerie-title">Le domaine en images</h2></div>
+    <div class="gallery-head">
+      <h2 class="sp" id="galerie-title">Le domaine en images</h2>
+      <a class="gallery-more u-line" href="/e/diaporama/">Voir le diaporama</a>
+    </div>
     <div class="gallery-grid">
-      <figure class="gallery-item a"><img src="/e/img/IMG_7651-scaled.webp" alt="La bergerie au milieu des jeunes arbres du domaine" loading="lazy"></figure>
-      <figure class="gallery-item a"><img src="/e/img/scions.webp" alt="Scions d'amandiers du domaine" loading="lazy"></figure>
-      <figure class="gallery-item a"><img src="/e/img/panneau.webp" alt="Le panneau en bois du Domaine des Sens" loading="lazy"></figure>
-      <figure class="gallery-item a"><img src="/e/img/vignes.webp" alt="Les vignes du domaine" loading="lazy"></figure>
+      <figure class="gallery-item a"><img src="/e/img/IMG_7651-scaled.webp" alt="La bergerie au milieu des jeunes arbres du domaine" width="2000" height="1500" loading="lazy" decoding="async"></figure>
+      <figure class="gallery-item a"><img src="/e/img/IMG_7281-scaled.webp" alt="Fleurs d'amandier" width="1500" height="2000" loading="lazy" decoding="async"></figure>
+      <figure class="gallery-item a"><img src="/e/img/scions.webp" alt="Scions d'amandiers du domaine" width="1350" height="1800" loading="lazy" decoding="async"></figure>
     </div>
   </section>
-  <div class="tree-divider end-divider" aria-hidden="true"><div class="end-tree" id="endTree"><img src="/e/img/logo-dds.svg" alt="" width="150" height="164"></div></div>
   <section class="scene s-come" id="contact" aria-labelledby="contact-title">
+    <div class="end-tree" id="endTree" aria-hidden="true"><img src="/e/img/logo-dds.svg" alt="" width="150" height="164"></div>
     <h2 class="contact-title" id="contact-title">Contact et accès</h2>
     <div class="contact-action">
       <a class="contact-cta oil-cta u-line" href="/e/boutique/">Découvrir l'huile</a>
       <a class="contact-city oil-cta u-line" href="/e/venir/">Découvrir la ville</a>
     </div>
-    <a class="giant" id="giant" href="/e/venir/">Eygalières</a>
     <div class="come-row">
       <div class="a"><p class="lbl">Le domaine</p><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
       <div class="a"><p class="lbl">Écrire au domaine</p><a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
@@ -467,12 +470,12 @@ body.flat{overflow:auto}
     <footer class="foot">
       <div class="foot-top">
         <div class="foot-brand"><img class="foot-tree" src="/e/img/arbre.svg" alt="" width="29" height="32"><a class="brand u-line" href="/e/">Le Domaine des Sens</a><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
-        <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a>
+        <a class="u-line" href="/e/venir/#ecrire-au-domaine">contact@ledomainedessens.fr</a>
       </div>
       <nav class="foot-cols" aria-label="Plan du site">
         <div><p class="lbl">Découvrir</p><ul><li><a class="u-line" href="/e/domaine/">Domaine</a></li><li><a class="u-line" href="/e/cultures/">Cultures</a></li><li><a class="u-line" href="/e/venir/">Venir</a></li></ul></div>
         <div><p class="lbl">Boutique</p><ul><li><a class="u-line" href="/e/boutique/">Boutique</a></li><li><button class="u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier</button></li></ul></div>
-        <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="mailto:contact@ledomainedessens.fr">E-mail</a></li></ul></div>
+        <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="/e/venir/#ecrire-au-domaine">E-mail</a></li></ul></div>
       </nav>
       <p class="copy">© 2026 Le Domaine des Sens</p>
     </footer>
@@ -642,10 +645,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const domaine = $('#domaine');
     sequence(domaine, [visual($('.bg', domaine)), copy($('.facts', domaine))]);
     const galerie = $('#galerie'), figures = $$('.gallery-item', galerie);
-    sequence(galerie, [visual(figures[0]), copy($('.gallery-head h2', galerie))]);
+    sequence(galerie, [visual(figures[0]), copy($('.gallery-head h2', galerie)), copy($('.gallery-more', galerie))]);
     figures.slice(1).forEach(figure => sequence(figure, [visual(figure)]));
     const contact = $('#contact');
-    sequence(contact, [copy($('.contact-title', contact)), copy($('.contact-action', contact)), copy($('#giant')), ...$$('.come-row > .a', contact).map(copy)]);
+    sequence(contact, [copy($('.contact-title', contact)), copy($('.contact-action', contact)), ...$$('.come-row > .a', contact).map(copy)]);
   }
   updateChrome();
 
