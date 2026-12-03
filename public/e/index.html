@@ -97,10 +97,8 @@
 }
 /* Fin des tokens */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-html{scroll-behavior:smooth}
-body{background:var(--black);color:var(--bone);font:400 var(--text-body)/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
-body.flat,body.cart-open{overflow:auto}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--black);color:var(--bone);font:400 var(--text-body)/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 body.cart-open{overflow:hidden}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
@@ -130,17 +128,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .u-line{position:relative}
 .u-line::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .2s var(--ease)}
 .u-line:hover::after,.u-line:focus-visible::after{transform:scaleX(1);transform-origin:left}
-.chapters{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:var(--z-chapters);display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:20px;transition:opacity var(--duration-fade) var(--ease),background-color .6s,border-color .6s}
-.chapters button{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:32px;padding:0 10px;border-radius:12px;font-size:13px;color:rgba(255,255,255,.72);transition:color .2s,background-color .2s}
-.chapters button span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width var(--duration-base) var(--ease),opacity .3s}
-.chapters:hover button span,.chapters:focus-within button span{max-width:var(--chapter-label-max);opacity:1}
-.chapters button i{width:6px;height:6px;border-radius:50%;background:currentColor;transition:transform var(--duration-ui) var(--ease)}
-.chapters button:hover{color:#fff;background:rgba(255,255,255,.08)}
-.chapters button[aria-current]{color:#fff}
-.chapters button[aria-current] i{transform:scale(1.6)}
-.on-light .chapters{--glass-bg:var(--glass-bg-light);--glass-line:var(--glass-line-light)}
-.on-light .chapters button{color:var(--ink-2)}
-.on-light .chapters button[aria-current],.on-light .chapters button:hover{color:var(--ink)}
+.chapters{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:var(--z-chapters);display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:var(--radius-md);transition:opacity var(--duration-fast) var(--ease),background-color .3s,border-color .3s}
+.chapters a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--radius-xs);font-size:12px;white-space:nowrap;color:rgba(255,255,255,.78);transition:color .2s,background-color .2s}
+.chapters a:hover,.chapters a:focus-visible{color:#fff;background:rgba(255,255,255,.08)}
+.chapters a[aria-current="location"]{color:#fff;background:rgba(255,255,255,.12)}
+.on-light .chapters{--glass-bg:rgba(244,239,230,.92);--glass-line:var(--glass-line-light)}
+.on-light .chapters a{color:var(--ink-2)}
+.on-light .chapters a[aria-current="location"],.on-light .chapters a:hover,.on-light .chapters a:focus-visible{color:var(--ink);background:var(--glass-bg-light)}
 .hint{transition:opacity var(--duration-fade) var(--ease)}
 .intro-on .chapters,.intro-on .corners,.intro-on .hint{opacity:0;pointer-events:none}
 .intro-on .clip{clip-path:inset(0 0 100% 0)}
@@ -319,6 +313,73 @@ body.flat{overflow:auto}
   .come-row .lbl{margin-bottom:4px}.come-row address{font-size:20px}.come-row p.n{font-size:14px;line-height:1.4}
   .btn-glass{height:48px;margin-top:8px;padding:0 16px}.foot-logo{display:none}.foot{padding:16px 20px 20px;font-size:13px;gap:8px 16px}
 }
+/* Flux naturel — quatre sections, sans scène fixe ni interception du défilement. */
+.scene{position:relative;inset:auto;height:auto;min-height:0;visibility:visible;overflow:hidden}
+.s-home{min-height:100vh;min-height:100svh;display:flex;background:var(--black)}
+.s-home .shade{background:linear-gradient(0deg,rgba(12,11,9,.92),rgba(12,11,9,.12) 72%),var(--home-shade)}
+.home-content{position:relative;z-index:2;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:100vh;min-height:100svh;padding:128px var(--gutter) 88px;transition:opacity .3s var(--ease)}
+.intro-on .home-content{opacity:0;pointer-events:none}
+.home-content h1{max-width:11ch;font-size:clamp(48px,7vw,96px);line-height:.98;letter-spacing:-.025em;text-wrap:balance}
+.home-subtitle{max-width:43ch;margin-top:24px;font-size:clamp(16px,1.5vw,20px);line-height:1.55;color:var(--bone)}
+.hero-cta{flex:none;margin-top:28px;background:rgba(12,11,9,.28)}
+.s-home .home-place{position:static;margin-top:24px;font-size:13px;color:var(--bone);opacity:.85}
+.home-logo{z-index:3;pointer-events:none}
+.s-shop{background:var(--black)}
+.s-shop .wrap{position:relative;inset:auto;display:grid;grid-template-columns:var(--product-columns);gap:var(--gap-product);align-items:center;padding:120px var(--gutter-product-end) 120px var(--gutter)}
+.stage{width:min(100%,var(--stage-max));justify-self:end}
+.panel{position:relative;z-index:1}
+.panel h2{font-size:clamp(36px,3.5vw,48px);text-wrap:balance}
+.shop-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px}
+.shop-links .more{margin:0}
+.s-dom{display:flex;align-items:center;padding:120px var(--gutter);background:var(--black)}
+.s-dom .shade{background:linear-gradient(90deg,rgba(12,11,9,.94),rgba(12,11,9,.62) 55%,rgba(12,11,9,.18))}
+.s-dom .txt{position:relative;inset:auto;transform:none;z-index:1;max-width:var(--reading-max)}
+.s-dom h2{font-size:clamp(40px,5vw,64px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance;margin-bottom:28px}
+.s-dom p:not(.kick){font-size:17px;line-height:1.6;color:var(--d2)}
+.s-dom .facts{flex-wrap:wrap;gap:28px 48px;margin-top:40px}
+.s-dom .facts div b{font-size:clamp(32px,4vw,48px);line-height:1.05}
+.s-dom .facts div span{display:block;margin-top:8px}
+.dom-links{display:flex;flex-wrap:wrap;gap:12px 28px}
+.dom-links .more{margin-top:24px}
+.s-come{display:block;padding:112px 0 0;background:var(--black)}
+.contact-title{padding:0 var(--gutter);font-size:clamp(42px,6vw,80px);letter-spacing:-.02em;text-align:center;text-wrap:balance}
+.s-come .giant{margin-top:48px;font-size:clamp(56px,15vw,288px)}
+.s-come .come-row{padding:56px var(--gutter) 64px;margin-top:48px}
+.foot{display:grid;grid-template-columns:1fr;gap:32px;padding:64px var(--gutter) 48px;border-top:1px solid var(--line);background:var(--paper);color:var(--ink-2);font-size:13px}
+.foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 32px}
+.foot-brand .brand{font:500 20px/1.2 var(--serif);color:var(--ink)}
+.foot address{margin-top:8px;max-width:none;font-size:13px;font-style:normal}
+.foot-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;border-top:1px solid var(--line);padding-top:32px}
+.foot-cols .lbl{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:12px}
+.foot-cols ul{list-style:none;display:grid;gap:4px}
+.foot-cols a,.foot-cols button{display:inline-block;padding:12px 0;font-size:14px}
+.foot a:hover,.foot button:hover{color:var(--ink)}
+.foot .copy{border-top:1px solid var(--line);padding-top:24px;font-size:13px}
+@media (max-width:900px){
+  .chapters{display:flex;left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);flex-direction:row;gap:0;max-width:calc(100vw - 24px);padding:4px;overflow-x:auto;scrollbar-width:none}
+  .chapters::-webkit-scrollbar{display:none}
+  .chapters a{min-height:36px;padding:0 8px;font-size:10px}
+  .home-content{padding:112px 24px 104px}
+  .home-content h1{font-size:clamp(46px,12vw,72px)}
+  .s-shop .wrap{grid-template-columns:1fr;gap:32px;padding:96px 20px 80px;align-content:normal}
+  .stage{justify-self:center;width:min(100%,22rem)}
+  .panel{padding:24px;max-width:none}
+  .panel .lead{display:block}.assur{display:flex}
+  .buy{flex-wrap:wrap}.buy .add{flex:1 0 100%}
+  .s-dom{padding:96px 24px}
+  .s-dom .txt{position:relative;inset:auto;transform:none;max-width:var(--reading-max)}
+  .s-dom .facts{gap:24px;margin-top:32px}
+  .s-come{padding-top:88px}
+  .s-come .giant{font-size:clamp(56px,15vw,128px);margin-top:32px}
+  .s-come .come-row{grid-template-columns:1fr;padding:48px 24px;gap:28px}
+  .foot{padding:56px 24px 88px}
+  .foot-cols{grid-template-columns:1fr;gap:24px}
+}
+@media (max-width:360px){
+  .panel{padding:18px}.fmt{padding:10px 8px}.formats{gap:6px}
+  .home-content{padding-left:20px;padding-right:20px}
+  .chapters a{padding:0 6px;font-size:9px}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .bg img{will-change:auto}
@@ -338,53 +399,24 @@ body.flat{overflow:auto}
   <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
   <button class="cart-btn u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier <b id="count" aria-live="polite">0</b></button>
 </header>
-<nav class="chapters glass" id="chapters" aria-label="Chapitres">
-  <button type="button" data-go="0" aria-current="step"><span>Accueil</span><i aria-hidden="true"></i></button>
-  <button type="button" data-go="1"><span>Le domaine</span><i aria-hidden="true"></i></button>
-  <button type="button" data-go="2"><span>L'histoire</span><i aria-hidden="true"></i></button>
-  <button type="button" data-go="3"><span>Les cultures</span><i aria-hidden="true"></i></button>
-  <button type="button" data-go="4"><span>L'huile</span><i aria-hidden="true"></i></button>
-  <button type="button" data-go="5"><span>Venir au domaine</span><i aria-hidden="true"></i></button>
+<nav class="chapters glass" id="chapters" aria-label="Dans l'accueil">
+  <a href="#accueil" aria-current="location">Eygalières</a>
+  <a href="#huile">L'huile</a>
+  <a href="#domaine">Le domaine</a>
+  <a href="#contact">Contact</a>
 </nav>
 <main id="scenes">
-  <section class="scene s-home cur" aria-label="Accueil">
-    <h1 class="sr-only">Le Domaine des Sens</h1>
+  <section class="scene s-home cur" id="accueil" aria-labelledby="home-title">
     <div class="clip" id="homeClip"><div class="bg"><img id="homeImg" src="/e/img/eygalieres.webp" alt="Eygalières et les Alpilles au coucher du soleil" fetchpriority="high"></div><div class="shade"></div></div>
     <div class="home-logo" id="homeLogo" aria-hidden="true"></div>
-    <span class="home-place">Eygalières, Alpilles</span>
-    <button class="hint glass" type="button" data-next aria-label="Défiler pour découvrir le domaine"><span class="hint-motion">Défiler</span><span class="hint-flat">Découvrir le domaine</span><i aria-hidden="true"></i></button>
-  </section>
-  <section class="scene s-dom" aria-label="Le domaine">
-    <div class="bg"><img src="/e/img/249b1258-fb8a-495f-b7dd-62ab31fa986e-2048x1901.webp" alt="La bergerie du domaine" loading="lazy"></div>
-    <div class="shade"></div>
-    <div class="txt">
-      <p class="kick a"><b>01</b><i aria-hidden="true"></i>Le domaine</p>
-      <h2 class="sp">Trente hectares au pied des Alpilles</h2>
-      <p class="a">Une bergerie entourée d'oliviers, d'amandiers et de vignes, à Eygalières. Un coup de cœur de 2020, devenu une ferme familiale.</p>
-      <div class="facts a"><div><b>30</b><span>hectares</span></div><div><b>1 500</b><span>amandiers</span></div><div><b>3</b><span>cultures</span></div></div>
-      <a class="more u-line a" href="/e/domaine/">En savoir plus</a>
+    <div class="home-content">
+      <h1 id="home-title">Huile d'olive du Domaine des Sens</h1>
+      <p class="home-subtitle">Récoltée sur nos terres d'Eygalières, au pied des Alpilles. AOP bio, pressée au moulin.</p>
+      <a class="hero-cta btn-glass glass" href="#huile">Découvrir l'huile</a>
+      <span class="home-place">Eygalières, Alpilles</span>
     </div>
   </section>
-  <section class="scene s-hist" aria-label="L'histoire">
-    <p class="kick"><b>02</b><i aria-hidden="true"></i>L'histoire du domaine</p>
-    <a class="scene-link u-line" href="/e/domaine/">En savoir plus</a>
-    <div class="step"><div class="ph"><img src="/e/img/eygalieres.webp" alt="Eygalières" loading="lazy"></div><div class="tx"><span class="yr sp">2017</span><h3 class="a">La découverte</h3><p class="a">Août 2017. Premier séjour familial à Eygalières, et la découverte des Alpilles.</p></div></div>
-    <div class="step"><div class="ph"><img src="/e/img/249b1258-fb8a-495f-b7dd-62ab31fa986e-2048x1901.webp" alt="La bergerie" loading="lazy"></div><div class="tx"><span class="yr sp">2020</span><h3 class="a">Le coup de cœur</h3><p class="a">Un week-end dans les Alpilles, la visite d'une bergerie entourée de 6 hectares de terres. En décembre, le domaine est acquis.</p></div></div>
-    <div class="step"><div class="ph"><img src="/e/img/scions.webp" alt="Scions d'amandiers" loading="lazy"></div><div class="tx"><span class="yr sp">2021</span><h3 class="a">L'apprentissage</h3><p class="a">Formation à la conduite d'un verger d'amandiers, achat de 1 100 scions, puis la première récolte d'olives pressée au moulin.</p></div></div>
-    <div class="step"><div class="ph"><img src="/e/img/panneau.webp" alt="Le panneau du domaine" loading="lazy"></div><div class="tx"><span class="yr sp">2022</span><h3 class="a">Le Domaine des Sens est né</h3><p class="a">Plantation de 1 100 amandiers. Puis 24 hectares de plus : l'exploitation passe à 30 hectares.</p></div></div>
-    <div class="step"><div class="ph"><img src="/e/img/trio.webp" alt="Les huiles du domaine" loading="lazy"></div><div class="tx"><span class="yr sp">2023</span><h3 class="a">La première huile en bouteille</h3><p class="a">Deuxième récolte d'olives, en AOP bio. Mise en bouteille et premières ventes.</p></div></div>
-    <div class="step"><div class="ph"><img src="/e/img/vignes.webp" alt="Les vignes" loading="lazy"></div><div class="tx"><span class="yr sp">2024</span><h3 class="a">Le premier vin</h3><p class="a">400 amandiers de plus au printemps, et la première récolte des vignes en septembre.</p></div></div>
-    <div class="counter" aria-hidden="true"><span class="cn">01</span><span class="bar"><i></i></span><span>06</span></div>
-  </section>
-  <section class="scene s-cult" aria-label="Les cultures">
-    <p class="kick"><b>03</b><i aria-hidden="true"></i>Les cultures</p>
-    <a class="scene-link u-line" href="/e/cultures/">En savoir plus</a>
-    <div class="step"><div class="art"><img src="/e/img/Olive_NB.webp" alt="Gravure d'un rameau d'olivier" loading="lazy"></div><div class="tx"><h2 class="sp">L'olive</h2><p class="a">Récoltée au peigne dans les oliviers du domaine, pressée au moulin. L'huile est AOP bio.</p><span class="when a">En bouteille depuis novembre 2023</span></div></div>
-    <div class="step"><div class="art"><img src="/e/img/Vigne_NB.webp" alt="Gravure d'un pied de vigne" loading="lazy"></div><div class="tx"><h2 class="sp">La vigne</h2><p class="a">Les vignes ont donné leur première récolte, et le premier vin du domaine est en bouteille.</p><span class="when a">Première récolte en 2024</span></div></div>
-    <div class="step"><div class="art"><img src="/e/img/Amande_NB.webp" alt="Gravure de branches d'amandier" loading="lazy"></div><div class="tx"><h2 class="sp">L'amande</h2><p class="a">1 500 amandiers plantés depuis 2022, pour une première récolte d'amandes.</p><span class="when a">Première récolte annoncée en 2025</span></div></div>
-    <div class="counter" aria-hidden="true"><span class="cn">01</span><span class="bar"><i></i></span><span>03</span></div>
-  </section>
-  <section class="scene s-shop" aria-label="L'huile">
+  <section class="scene s-shop" id="huile" aria-labelledby="huile-title">
     <div class="bg"><img src="/e/img/9110b5ec-966b-4cea-8888-afd0d970410a-scaled.webp" alt="" aria-hidden="true" loading="lazy"></div>
     <div class="wrap">
       <div class="stage a" id="stage">
@@ -395,12 +427,11 @@ body.flat{overflow:auto}
         </div>
       </div>
       <div class="panel glass a">
-        <p class="kick"><b>04</b><i aria-hidden="true"></i>L'huile</p>
-        <h2>Huile d'olive du domaine</h2>
+        <h2 id="huile-title">L'olive et son huile</h2>
         <p class="lead">AOP bio, récoltée sur nos terres d'Eygalières et pressée au moulin.</p>
         <div class="formats" role="radiogroup" aria-label="Format">
-          <button class="fmt" type="button" role="radio" aria-checked="true" tabindex="0" data-i="0" data-name="Huile d'olive · 50 cl" data-price="20" data-use="Pour la table, en filet au moment de servir" data-img="/e/img/bouteille-grande-768x768.webp"><b>50 cl</b><span>20 €</span></button>
           <button class="fmt" type="button" role="radio" aria-checked="false" tabindex="-1" data-i="1" data-name="Huile d'olive · 25 cl" data-price="11" data-use="Pour goûter, ou pour offrir" data-img="/e/img/bouteille-petite-768x768.webp"><b>25 cl</b><span>11 €</span></button>
+          <button class="fmt" type="button" role="radio" aria-checked="true" tabindex="0" data-i="0" data-name="Huile d'olive · 50 cl" data-price="20" data-use="Pour la table, en filet au moment de servir" data-img="/e/img/bouteille-grande-768x768.webp"><b>50 cl</b><span>20 €</span></button>
           <button class="fmt" type="button" role="radio" aria-checked="false" tabindex="-1" data-i="2" data-name="Bidon d'huile d'olive · 2 L" data-price="69" data-use="Pour cuisiner tous les jours" data-img="/e/img/bidon-grand-768x768.webp"><b>2 L</b><span>69 €</span></button>
         </div>
         <p class="use" id="use">Pour la table, en filet au moment de servir</p>
@@ -409,17 +440,40 @@ body.flat{overflow:auto}
           <button class="add" type="button" id="add"><span>Ajouter au panier</span><span class="pr" id="pr">20 €</span></button>
         </div>
         <div class="assur"><span>Option cadeau avec un mot écrit à la main</span><span>Commande par e-mail — la commande en ligne arrive bientôt</span></div>
+        <div class="shop-links"><a class="more u-line" href="/e/boutique/">Voir les formats</a></div>
       </div>
     </div>
   </section>
-  <section class="scene s-come" aria-label="Venir au domaine">
+  <section class="scene s-dom" id="domaine" aria-labelledby="domaine-title">
+    <div class="bg"><img src="/e/img/249b1258-fb8a-495f-b7dd-62ab31fa986e-2048x1901.webp" alt="La bergerie du domaine" loading="lazy"></div>
+    <div class="shade"></div>
+    <div class="txt">
+      <h2 class="sp" id="domaine-title">Trente hectares au pied des Alpilles</h2>
+      <p class="a">Une bergerie entourée d'oliviers, d'amandiers et de vignes, à Eygalières. Un coup de cœur de 2020, devenu une ferme familiale.</p>
+      <div class="facts a"><div><b>2020</b><span>Acquisition du domaine</span></div><div><b>Nov. 2023</b><span>Première huile en bouteille</span></div></div>
+      <div class="dom-links"><a class="more u-line a" href="/e/domaine/">Toute l'histoire</a><a class="more u-line a" href="/e/cultures/">Découvrir les cultures</a></div>
+    </div>
+  </section>
+  <section class="scene s-come" id="contact" aria-labelledby="contact-title">
+    <h2 class="contact-title" id="contact-title">Contact et accès</h2>
     <a class="giant" id="giant" href="/e/venir/">Eygalières</a>
     <div class="come-row">
       <div class="a"><p class="lbl">Le domaine</p><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
       <div class="a"><p class="lbl">Écrire au domaine</p><a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
       <div class="a"><p class="lbl">Venir</p><p class="n">Au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon.</p><a class="btn-glass glass" href="https://maps.google.com/?q=433+Chemin+de+Tourredon+13810+Eygalieres" target="_blank" rel="noopener">Itinéraire</a></div>
     </div>
-    <footer class="foot a"><div class="foot-logo" id="footLogo" aria-hidden="true"></div><span>© 2026 Le Domaine des Sens</span><address class="foot-address">433 chemin de Tourredon, 13810 Eygalières</address><a class="foot-mail u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li></ul></footer>
+    <footer class="foot">
+      <div class="foot-top">
+        <div class="foot-brand"><a class="brand u-line" href="/e/">Le Domaine des Sens</a><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
+        <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a>
+      </div>
+      <nav class="foot-cols" aria-label="Plan du site">
+        <div><p class="lbl">Découvrir</p><ul><li><a class="u-line" href="/e/domaine/">Domaine</a></li><li><a class="u-line" href="/e/cultures/">Cultures</a></li><li><a class="u-line" href="/e/venir/">Venir</a></li></ul></div>
+        <div><p class="lbl">Boutique</p><ul><li><a class="u-line" href="/e/boutique/">Boutique</a></li><li><button class="u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier</button></li></ul></div>
+        <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="mailto:contact@ledomainedessens.fr">E-mail</a></li></ul></div>
+      </nav>
+      <p class="copy">© 2026 Le Domaine des Sens</p>
+    </footer>
   </section>
 </main>
 <button class="skip-intro" id="skipIntro" type="button">Passer</button>
@@ -436,9 +490,10 @@ body.flat{overflow:auto}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden><span>La commande en ligne arrive bientôt. Pour commander :</span> <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
 <noscript><style>
-  body{overflow:auto}.intro-on .corners{opacity:1;pointer-events:auto}.intro-on .clip{clip-path:none}.intro-on #homeImg{transform:none}
-  .scene{position:relative;visibility:visible;height:100vh;min-height:640px}.s-hist,.s-cult{height:auto}
-  .step{position:relative;height:100vh;min-height:640px;visibility:visible}.chapters,.hint,.counter,.skip-intro{display:none}
+  .intro-on .corners,.intro-on .chapters{opacity:1;pointer-events:auto}
+  .intro-on .home-content{opacity:1;pointer-events:auto}
+  .intro-on .clip{clip-path:none}.intro-on #homeImg{transform:none}
+  .home-logo,.skip-intro{display:none}
 </style></noscript>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -446,170 +501,106 @@ document.addEventListener('DOMContentLoaded', () => {
   const body = document.body;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const framed = self !== top;
-  const flat = !window.gsap || framed || reduce;
-  const scenes = $$('.scene'), chapBtns = $$('#chapters button');
-  const stepsOf = s => $$(':scope > .step', s);
-  const stepIdx = scenes.map(() => 0);
-  let cur = 0, busy = !flat, introDone = false, currentLogo = null, wheelLockUntil = 0;
+  const scenes = $$('.scene'), chapLinks = $$('#chapters a');
+  const main = $('#scenes'), header = $('.corners'), chapters = $('#chapters');
+  const clip = $('#homeClip'), himg = $('#homeImg'), homeLogo = $('#homeLogo');
+  let introDone = false, currentLogo = null, chromeTick = false;
 
   const mountLogo = el => {
     if (!window.DDSLogo || !el) return Promise.resolve(null);
     return DDSLogo.mount(el).catch(() => null);
   };
-  mountLogo($('#footLogo'));
 
-  function setChrome(i) {
-    chapBtns.forEach((b, j) => { if (i === j) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    body.classList.toggle('on-light', scenes[i].classList.contains('s-hist'));
-    body.classList.toggle('header-solid', i > 0);
-    body.classList.remove('menu-open'); $('.menu-toggle').setAttribute('aria-expanded', 'false');
+  function updateChrome() {
+    chromeTick = false;
+    const marker = innerHeight * .42;
+    let current = scenes[0];
+    scenes.forEach(scene => { if (scene.getBoundingClientRect().top <= marker) current = scene; });
+    chapLinks.forEach(link => {
+      if (link.getAttribute('href') === `#${current.id}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    const footer = $('.foot').getBoundingClientRect();
+    body.classList.toggle('on-light', footer.top <= 64 && footer.bottom > 64);
+    body.classList.toggle('header-solid', scrollY > 100);
   }
+  const requestChrome = () => {
+    if (!chromeTick) { chromeTick = true; requestAnimationFrame(updateChrome); }
+  };
+  addEventListener('scroll', requestChrome, { passive: true });
+  addEventListener('resize', requestChrome, { passive: true });
 
+  const closeMenu = () => { body.classList.remove('menu-open'); $('.menu-toggle').setAttribute('aria-expanded', 'false'); };
   $('.menu-toggle').addEventListener('click', () => {
     const open = body.classList.toggle('menu-open'); $('.menu-toggle').setAttribute('aria-expanded', String(open));
   });
-  $('.site-nav').addEventListener('click', () => { body.classList.remove('menu-open'); $('.menu-toggle').setAttribute('aria-expanded', 'false'); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { body.classList.remove('menu-open'); $('.menu-toggle').setAttribute('aria-expanded', 'false'); } });
+  $('.site-nav').addEventListener('click', closeMenu);
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
-  if (flat) {
-    body.classList.add('flat'); body.classList.remove('intro-on'); busy = false;
-    mountLogo($('#homeLogo'));
-    $$('[data-go]').forEach(b => b.addEventListener('click', () => scenes[+b.dataset.go].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })));
-    $$('[data-next]').forEach(b => b.addEventListener('click', () => scenes[1].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })));
-  }
+  const finishIntro = () => {
+    if (introDone) return;
+    introDone = true;
+    if (currentLogo?.parts) currentLogo.parts.forEach(p => p.g.getAnimations().forEach(a => a.cancel()));
+    if (window.gsap) {
+      gsap.killTweensOf([clip, himg, homeLogo]);
+      gsap.set(clip, { clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set(himg, { scale: 1 });
+    } else {
+      clip.style.clipPath = 'none';
+    }
+    homeLogo.hidden = true;
+    body.classList.remove('intro-on');
+    updateChrome();
+  };
 
-  function counter(scene, k) {
-    const n = stepsOf(scene).length; if (!n) return;
-    $('.cn', scene).textContent = String(k + 1).padStart(2, '0');
-    gsap.to($('.counter .bar i', scene), { scaleX: (k + 1) / n, duration: .9, ease: 'expo.out' });
-  }
-  function showStep(scene, k, dir) {
-    const st = stepsOf(scene), prev = st.find(s => s.classList.contains('on')), nxt = st[k];
-    if (prev && prev !== nxt) prev.classList.remove('on');
-    nxt.classList.add('on');
-    const box = $('.ph, .art', nxt), tl = gsap.timeline();
-    tl.fromTo(box, { clipPath: dir > 0 ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: .8, ease: 'power2.inOut' }, 0);
-    stepIdx[scenes.indexOf(scene)] = k; counter(scene, k);
-    return tl;
-  }
-  function goScene(i, dir) {
-    if (i === cur || i < 0 || i >= scenes.length || busy) return;
-    busy = true;
-    const out = scenes[cur], inn = scenes[i]; dir = dir || (i > cur ? 1 : -1);
-    const st = stepsOf(inn), k = dir > 0 ? 0 : st.length - 1;
-    const tl = gsap.timeline({ onComplete: () => {
-      out.classList.remove('cur'); gsap.set(out, { clearProps: 'zIndex,clipPath' }); busy = false; wheelLockUntil = performance.now() + 150;
-    } });
-    gsap.set(out, { zIndex: 1 });
-    gsap.set(inn, { zIndex: 2, clipPath: dir > 0 ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)' });
-    inn.classList.add('cur'); st.forEach(s => s.classList.remove('on'));
-    tl.to(inn, { clipPath: 'inset(0% 0 0% 0)', duration: 1.6, ease: 'power2.inOut' }, 0);
-    if (st.length) tl.add(showStep(inn, k, dir), .2);
-    cur = i; setChrome(i);
-  }
-  function next(dir) {
-    if (busy) return;
-    const s = scenes[cur], n = stepsOf(s).length, k = stepIdx[cur];
-    if (n && k + dir >= 0 && k + dir < n) { busy = true; showStep(s, k + dir, dir).eventCallback('onComplete', () => { busy = false; wheelLockUntil = performance.now() + 150; }); return; }
-    goScene(cur + dir, dir);
-  }
-
-  if (!flat) {
-    body.classList.add('motion');
-    const dismissHint = () => body.classList.add('hint-used');
-    const isFormControl = target => target.closest?.('input,textarea,select,[contenteditable="true"],.fmt,.qty,.drawer');
-    const blocksWheel = target => target.closest?.('.panel,.drawer,button,a,input,textarea,select,[contenteditable="true"]');
-    let wheelAccum = 0, lastWheelAt = 0, wheelResetTimer = null;
-    addEventListener('wheel', e => {
-      if (body.classList.contains('cart-open')) return;
-      if (body.classList.contains('intro-on')) {
-        e.preventDefault(); finishIntro();
-        if (Math.abs(e.deltaY) > 0) { dismissHint(); next(e.deltaY > 0 ? 1 : -1); }
-        return;
-      }
-      if (blocksWheel(e.target)) return;
-      e.preventDefault();
-      if (busy) return;
-      const now = performance.now();
-      if (now < wheelLockUntil) return;
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      if (now - lastWheelAt > 250) wheelAccum = 0;
-      lastWheelAt = now;
-      clearTimeout(wheelResetTimer);
-      wheelResetTimer = setTimeout(() => { wheelAccum = 0; lastWheelAt = 0; }, 250);
-      wheelAccum += e.deltaY;
-      if (Math.abs(e.deltaY) < 40 && Math.abs(wheelAccum) < 40) return;
-      const impulse = Math.abs(e.deltaY) >= 40 ? e.deltaY : wheelAccum;
-      wheelAccum = 0; lastWheelAt = 0; clearTimeout(wheelResetTimer);
-      if ((cur === scenes.length - 1 && impulse > 0) || (cur === 0 && impulse < 0)) return;
-      dismissHint(); next(impulse > 0 ? 1 : -1);
-    }, { passive: false });
-    let ty = null;
-    addEventListener('touchstart', e => {
-      if (body.classList.contains('cart-open') || isFormControl(e.target) || e.target.closest?.('.panel,button,a')) { ty = null; return; }
-      ty = e.touches[0].clientY;
-    }, { passive: true });
-    addEventListener('touchmove', e => { if (ty !== null && !body.classList.contains('cart-open')) e.preventDefault(); }, { passive: false });
-    addEventListener('touchend', e => {
-      if (ty === null || body.classList.contains('cart-open') || busy) { ty = null; return; }
-      const d = ty - e.changedTouches[0].clientY; ty = null;
-      if (Math.abs(d) > 40) { dismissHint(); next(d > 0 ? 1 : -1); }
-    });
-    addEventListener('keydown', e => {
-      if (body.classList.contains('cart-open') || isFormControl(e.target)) return;
-      if (e.key === ' ' && e.target.closest?.('button,a')) return;
-      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); dismissHint(); next(1); }
-      if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); dismissHint(); next(-1); }
-      if (e.key === 'Home') { e.preventDefault(); dismissHint(); goScene(0, -1); }
-      if (e.key === 'End') { e.preventDefault(); dismissHint(); goScene(scenes.length - 1, 1); }
-    });
-    $$('[data-go]').forEach(b => b.addEventListener('click', () => { dismissHint(); goScene(+b.dataset.go); }));
-    $$('[data-next]').forEach(b => b.addEventListener('click', () => { dismissHint(); next(1); }));
-
-    const clip = $('#homeClip'), himg = $('#homeImg');
-    const fast = location.search.includes('nointro');
-    const ready = () => { introDone = true; body.classList.remove('intro-on'); busy = false; };
-    const finishIntro = () => {
-      if (introDone) return; introDone = true;
-      if (currentLogo?.parts) currentLogo.parts.forEach(p => p.g.getAnimations().forEach(a => a.cancel()));
-      gsap.killTweensOf([clip, himg, $('#homeLogo')]);
-      gsap.set(clip, { clipPath: 'inset(0% 0% 0% 0%)' }); gsap.set(himg, { scale: 1 }); gsap.set($('#homeLogo'), { opacity: 1 });
-      body.classList.remove('intro-on'); busy = false;
-    };
+  const fast = location.search.includes('nointro');
+  if (!window.gsap || framed || reduce || fast) {
+    finishIntro();
+  } else {
     const skipOnGesture = () => { if (body.classList.contains('intro-on')) finishIntro(); };
     addEventListener('click', skipOnGesture, true);
+    addEventListener('wheel', skipOnGesture, { passive: true });
     addEventListener('touchstart', skipOnGesture, { capture: true, passive: true });
     addEventListener('keydown', skipOnGesture, true);
     $('#skipIntro').addEventListener('click', finishIntro);
-    if (fast) {
-      gsap.set(clip, { clipPath: 'inset(0% 0% 0% 0%)' }); gsap.set(himg, { scale: 1 }); ready();
-      mountLogo($('#homeLogo')).then(L => { currentLogo = L; });
-    } else {
-      gsap.set(clip, { clipPath: 'inset(0 0 100% 0)' }); gsap.set(himg, { scale: 1 }); gsap.set($('#homeLogo'), { opacity: 0 });
-      let introStarted = false;
-      const sequenceFallback = setTimeout(finishIntro, 5000);
-      const openPhoto = () => {
-        if (introDone) return;
-        gsap.to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'power2.inOut', onComplete: () => { clearTimeout(sequenceFallback); ready(); } });
-      };
-      const simpleIntro = () => {
-        if (introDone || introStarted) return; introStarted = true;
-        gsap.timeline({ onComplete: () => { clearTimeout(sequenceFallback); ready(); } })
-          .to($('#homeLogo'), { opacity: 1, duration: .3, ease: 'power1.out' }, 0)
-          .to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'power2.inOut' }, .35);
-      };
-      const loadFallback = setTimeout(simpleIntro, 1200);
-      mountLogo($('#homeLogo')).then(L => {
-        currentLogo = L; clearTimeout(loadFallback);
-        if (introDone || introStarted) return;
-        if (!L) { simpleIntro(); return; }
-        introStarted = true; gsap.set($('#homeLogo'), { opacity: 1 });
-        Promise.resolve().then(() => { L.hideAll(); return L.play({ speed: 2 }); })
-          .then(() => { if (!introDone) openPhoto(); }, () => { if (!introDone) openPhoto(); });
-      });
-    }
-    setChrome(0);
+    gsap.set(clip, { clipPath: 'inset(0 0 100% 0)' });
+    gsap.set(himg, { scale: 1 });
+    gsap.set(homeLogo, { opacity: 0 });
+    let introStarted = false;
+    const sequenceFallback = setTimeout(finishIntro, 5000);
+    const openPhoto = () => {
+      if (introDone) return;
+      gsap.to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'power2.inOut', onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } });
+    };
+    const simpleIntro = () => {
+      if (introDone || introStarted) return;
+      introStarted = true;
+      gsap.timeline({ onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } })
+        .to(homeLogo, { opacity: 1, duration: .3, ease: 'power1.out' }, 0)
+        .to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'power2.inOut' }, .35);
+    };
+    const loadFallback = setTimeout(simpleIntro, 1200);
+    mountLogo(homeLogo).then(L => {
+      currentLogo = L;
+      clearTimeout(loadFallback);
+      if (introDone || introStarted) return;
+      if (!L) { simpleIntro(); return; }
+      introStarted = true;
+      gsap.set(homeLogo, { opacity: 1 });
+      Promise.resolve().then(() => { L.hideAll(); return L.play({ speed: 2 }); })
+        .then(() => { if (!introDone) openPhoto(); }, () => { if (!introDone) openPhoto(); });
+    });
   }
+
+  if (!reduce && window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.batch('.a,.sp', {
+      start: 'top 92%',
+      once: true,
+      onEnter: batch => gsap.fromTo(batch, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: .3, stagger: .06, ease: 'power2.out', clearProps: 'transform,opacity' })
+    });
+  }
+  updateChrome();
 
   /* Configurateur : radios roving tabindex, quantité et prix. */
   const Cart = window.DDSCart;
@@ -644,7 +635,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#qm').addEventListener('click', () => { if (q > 1) { q--; updateQuantity(); } });
   $('#qp').addEventListener('click', () => { q++; updateQuantity(); });
   /* Tiroir panier : DDSCart fournit uniquement les opérations pures. */
-  const cart = {}, drawer = $('#cart-drawer'), main = $('#scenes'), header = $('.corners'), chapters = $('#chapters');
+  const cart = {}, drawer = $('#cart-drawer');
   const KEY = 'dds-e-cart';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   try {
