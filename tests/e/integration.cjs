@@ -156,11 +156,11 @@ async function frameStats(analyzer, buffer) {
         const svh = await page.evaluate(() => ['huile', 'domaine'].map(id => parseFloat(getComputedStyle(document.getElementById(id)).minHeight) >= innerHeight * 0.98));
         assert.deepEqual(svh, [true, true], 'sections #huile/#domaine à 100svh');
         assert.ok(await page.locator('#contact').evaluate(el => (parseFloat(getComputedStyle(el).minHeight) || 0) < innerHeight), 'pas de hauteur forcée pour le contact');
-        assert.equal(await page.locator('#contact a[href="/e/boutique/"]').count() >= 1, true, 'CTA Découvrir l\'huile dans #contact');
+        assert.equal(await page.locator('#contact').getByRole('link', { name: /^Découvrir (?:l['’]huile|la ville)$/i }).count(), 0, 'pas de liens de découverte dans #contact');
         assert.equal(await page.locator('#contact .come-row a[href="/e/venir/#ecrire-au-domaine"]').count(), 1, 'lien vers l’e-mail');
         assert.equal(await page.locator('#contact a[href^="https://maps.google.com/"]').count() >= 1, true, 'itinéraire en bas de landing');
         assert.match(await page.locator('#contact').textContent(), /433 chemin de Tourredon/, 'adresse en bas de landing');
-        checks.push('sections 100svh, #contact CTA boutique, coordonnées en bas de landing');
+        checks.push('sections 100svh, coordonnées en bas de landing sans liens de découverte');
 
         /* Huile = évocation SANS configurateur (brief 14) : photo + CTA dans le cadre glass unique */
         assert.equal(await page.locator('#huile .fmt, #huile #add, #huile #q').count(), 0, 'plus de configurateur dans #huile');
@@ -204,11 +204,11 @@ async function frameStats(analyzer, buffer) {
         await revealForCapture(page);
         const treeBox = await page.locator('#endTree').evaluate(el => {
           const r = el.getBoundingClientRect(), block = el.closest('#contact');
-          return { height: r.height, visible: getComputedStyle(el).opacity === '1', gap: block.querySelector('.contact-action').getBoundingClientRect().top - r.bottom };
+          return { height: r.height, visible: getComputedStyle(el).opacity === '1', gap: block.querySelector('.contact-title').getBoundingClientRect().top - r.bottom };
         });
         assert.ok(treeBox.visible && treeBox.height >= 100, 'arbre de fin visible à sa taille');
         assert.match(await page.locator('#endTree img').evaluate(el => getComputedStyle(el).filter), /invert\(1\)/, 'arbre clair sur le fond sombre');
-        assert.ok(treeBox.gap >= 0 && treeBox.gap <= 160, `pas de grand espace entre arbre et liens (écart ${Math.round(treeBox.gap)} px)`);
+        assert.ok(treeBox.gap >= 0 && treeBox.gap <= 60, `pas de grand espace entre arbre et titre (écart ${Math.round(treeBox.gap)} px)`);
         await page.evaluate(() => scrollTo({ top: document.scrollingElement.scrollHeight, behavior: 'instant' }));
         assert.ok(await page.locator('footer .copy .foot-tree').evaluate(el => {
           const box = el.getBoundingClientRect();
@@ -502,6 +502,7 @@ async function frameStats(analyzer, buffer) {
         assert.match(await page.locator('h1').textContent(), /Venir au domaine/);
         const h1State = await page.locator('h1').evaluate(el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { w: r.width, h: r.height, opacity: +s.opacity, visibility: s.visibility }; });
         assert.ok(h1State.w > 1 && h1State.h > 1 && h1State.opacity >= .99 && h1State.visibility === 'visible', 'H1 « Venir au domaine » visible (pas sr-only)');
+        assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el, '::before').content), 'none', 'pas de voile derrière le titre');
         assert.equal(await page.locator('header [aria-current="page"]').getAttribute('href'), '/e/venir/');
         /* section écrire après le hero, aucun formulaire */
         const section = page.locator('#ecrire-au-domaine');
@@ -801,6 +802,11 @@ async function frameStats(analyzer, buffer) {
           await page.keyboard.press('Escape');
           assert.equal(await page.locator('header .cart-btn').evaluate(el => el === document.activeElement), true, `${width}: Échap rend le focus au panier`);
           if (mobile) {
+            const type = await page.locator('header .menu-toggle, header .cart-btn').evaluateAll(els => els.map(el => {
+              const { fontFamily, fontSize, fontWeight, textTransform } = getComputedStyle(el);
+              return [fontFamily, fontSize, fontWeight, textTransform];
+            }));
+            assert.deepEqual(type[0], type[1], `${width}: Menu et Panier dans la même typo`);
             await page.locator('header .menu-toggle').tap();
             assert.equal(await page.locator('header .menu-toggle').getAttribute('aria-expanded'), 'true');
             await page.screenshot({ path: path.join(output, `accueil-header-${width}x${height}-menu.png`) });

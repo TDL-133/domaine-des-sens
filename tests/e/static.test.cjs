@@ -367,21 +367,21 @@ test('venir — H1 visible « Venir au domaine », section #ecrire-au-domaine ap
   assert.match(html, /href="(?:\/e\/venir\/)?#ecrire-au-domaine"/, 'lien ancré vers la section écrire');
 });
 
-test('accueil — intro 3 temps, #contact compact avec arbre et deux CTA', () => {
+test('accueil — intro 3 temps, #contact compact avec arbre sans liens de découverte', () => {
   const html = read('index.html');
   assert.match(html, /duration: 1\.575/, 'voile photo ~1575 ms (intro 3 temps)');
   const contact = html.match(/<section[^>]*id="contact"[\s\S]*?<footer/)?.[0];
   assert.ok(contact, 'section contact avant le pied');
   assert.doesNotMatch(html, /\.s-come\{[^}]*min-height:100svh/, 'pas de hauteur forcée pour le contact');
   assert.match(contact, /id="endTree"/);
-  assert.match(contact, /Découvrir l'huile/);
-  assert.match(contact, /Découvrir la ville/);
+  assert.doesNotMatch(contact, /Découvrir (?:l'huile|la ville)/);
 });
 
 /* ---------- Venir (Qwen) ---------- */
 
 test('venir — adresse + « Copier l’adresse », aucun formulaire, lisible sans JS', () => {
   const html = read('venir/index.html');
+  assert.doesNotMatch(html, /\.hero-title::before\s*\{[^}]*background\s*:/, 'pas de bande sombre derrière le titre');
   assert.match(html, /433 chemin de Tourredon/i);
   assert.match(html, /13810 Eygalières/);
   const maps = html.match(/<a[^>]+href="https:\/\/maps\.google\.com\/[^"]*"[^>]*>/);

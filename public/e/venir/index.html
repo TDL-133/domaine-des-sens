@@ -255,15 +255,11 @@
 
   main{padding-top:76px}
 
-  /* Hero lumineux : la photo d'Eygalières sans voile noir global (GO Julien).
-     H1 visible ; contraste sous le texte seulement (text-shadow + bande locale confinée au titre). */
+  /* Photo d'Eygalières sans voile ; contraste sur les lettres seulement. */
   .hero{position:relative;height:75vh;height:75svh;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:var(--black);color:var(--bone)}
   .hero .bg{position:absolute;inset:0}
   .hero .bg img{width:100%;height:100%;object-fit:cover;object-position:50% 68%}
   .hero-title{position:relative;z-index:0;font:500 clamp(40px,6vw,72px)/1.05 var(--serif);text-align:center;color:var(--bone);padding:0 24px;margin-bottom:40px;text-shadow:0 1px 2px rgba(12,11,9,.8),0 2px 14px rgba(12,11,9,.6)}
-  /* Contraste local sous le texte uniquement (pas de voile global) : bande douce confinée au H1,
-     densité uniforme horizontalement pour garantir le contraste sur les tuiles éclairées. */
-  .hero-title::before{content:"";position:absolute;inset:-8px -8px;z-index:-1;background:linear-gradient(0deg,rgba(12,11,9,0),rgba(12,11,9,.55) 22%,rgba(12,11,9,.55) 78%,rgba(12,11,9,0));pointer-events:none}
   .giant{position:relative;font:500 var(--text-giant)/var(--leading-giant) var(--serif);text-align:center;padding:0 var(--gutter-giant);white-space:nowrap;margin-bottom:.22em}
   .giant .m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
   .giant .m>.i{display:inline-block;will-change:transform}

@@ -119,11 +119,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .header-solid.on-light .corners{background:rgba(244,239,230,.82);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line);color:var(--ink);text-shadow:none}
 .corners>*{pointer-events:auto}
 .brand{font:500 var(--text-brand)/1 var(--serif);white-space:nowrap}.brand-short{display:none}
-.menu-toggle{display:none;min-height:44px;padding:0 12px;text-transform:uppercase;font-size:12px;font-weight:500;letter-spacing:.08em}
+.menu-toggle,.cart-btn{font-family:var(--serif);font-size:21px;font-weight:500}
+.menu-toggle{display:none;min-height:44px;padding:0 12px}
 .site-nav{justify-self:center;display:flex;align-items:center;gap:24px;font-family:var(--serif);font-size:21px;font-weight:500}
 .site-nav a{padding:8px 0;white-space:nowrap}
 .site-nav a[aria-current="page"]::after{transform:scaleX(1)}
-.cart-btn{font-family:var(--serif);font-size:21px;font-weight:500;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:8px 0}
+.cart-btn{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:8px 0}
 .cart-btn b{font-weight:600;font-variant-numeric:tabular-nums;display:inline-block;transition:transform var(--duration-fast) var(--ease)}
 .cart-btn.bump b{transform:scale(1.7)}
 .u-line{position:relative}
@@ -342,11 +343,10 @@ body.flat{overflow:auto}
 .s-dom .facts div span{display:block;margin-top:8px}
 .facts-link{transition:opacity .2s var(--ease)}
 .facts-link:hover,.facts-link:focus-visible{opacity:.82}
-/* Dernier ensemble compact : grand arbre, titre, deux CTA, coordonnées puis pied, sans min-height ni vide résiduel. */
+/* Dernier ensemble compact : grand arbre, titre, coordonnées puis pied. */
 .s-come{display:flex;flex-direction:column;justify-content:flex-start;padding:64px 0 0;background:var(--black)}
 .s-come .end-tree{align-self:center;width:150px;min-height:164px;margin:0 auto 28px;color:var(--bone)}
 .contact-title{padding:0 var(--gutter);font-size:clamp(42px,6vw,80px);letter-spacing:-.02em;text-align:center;text-wrap:balance}
-.contact-action{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px 36px;padding:12px var(--gutter) 0;text-align:center}
 .s-come .come-row{padding:36px var(--gutter) 56px;margin-top:36px}
 .s-come .btn-glass{border:1px solid var(--line-d)}
 .s-come .btn-glass:hover{background:var(--bone);color:var(--ink)}
@@ -458,10 +458,6 @@ body.flat{overflow:auto}
   <section class="scene s-come" id="contact" aria-labelledby="contact-title">
     <div class="end-tree" id="endTree" aria-hidden="true"><img src="/e/img/logo-dds.svg" alt="" width="150" height="164"></div>
     <h2 class="contact-title" id="contact-title">Contact et accès</h2>
-    <div class="contact-action">
-      <a class="contact-cta oil-cta u-line" href="/e/boutique/">Découvrir l'huile</a>
-      <a class="contact-city oil-cta u-line" href="/e/venir/">Découvrir la ville</a>
-    </div>
     <div class="come-row">
       <div class="a"><p class="lbl">Le domaine</p><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
       <div class="a"><p class="lbl">Écrire au domaine</p><a class="u-line" href="/e/venir/#ecrire-au-domaine">contact@ledomainedessens.fr</a></div>
@@ -634,7 +630,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sequence(galerie, [visual(figures[0]), copy($('.gallery-head h2', galerie)), copy($('.gallery-more', galerie))]);
     figures.slice(1).forEach(figure => sequence(figure, [visual(figure)]));
     const contact = $('#contact');
-    sequence(contact, [copy($('.contact-title', contact)), copy($('.contact-action', contact)), ...$$('.come-row > .a', contact).map(copy)]);
+    sequence(contact, [copy($('.contact-title', contact)), ...$$('.come-row > .a', contact).map(copy)]);
   }
   updateChrome();
 
