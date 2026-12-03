@@ -41,7 +41,7 @@
   --header-padding-block: var(--space-6); --header-padding-inline: var(--space-8);
   --reading-max: 38.75rem; --panel-max: 30rem; --culture-text-max: 27.5rem; --stage-max: 35rem;
   --drawer-max: 27.5rem; --logo-home-max: 15.625rem; --logo-footer: 5.25rem;
-  --chapter-label-max: 8.75rem; --control-height: 2.75rem; --control-height-lg: 3.375rem;
+  --control-height: 2.75rem; --control-height-lg: 3.375rem;
   --qty-height: 3.25rem; --qty-width: 2.5rem; --drawer-header: 4.75rem; --cart-thumb: 4.5rem;
   --counter-width: var(--space-30); --scene-min-flat: 40rem; --history-media-mobile: 42%;
   --product-columns: 1fr 1fr; --visit-columns: repeat(3, 1fr); --format-columns: repeat(3, 1fr);
@@ -79,7 +79,7 @@
   --logo-breathe-min: 2.6s; --logo-breathe-max: 4.4s;
   --reveal-y: 28px; --hero-scale: 1.14; --image-hover-scale: 1.035; --image-hover-saturate: 1.06;
   --parallax-ratio: .22; --tilt-max: 12deg; --sh: -70%;
-  --z-corners: 40; --z-chapters: 41; --z-pbar: 50; --z-scrim: 60; --z-drawer: 61;
+  --z-corners: 40; --z-pbar: 50; --z-scrim: 60; --z-drawer: 61;
   --z-fly: 80; --z-cursor: 90; --z-toast: 95; --z-veil: 9999;
   --focus-width: 2px; --focus-offset: 3px; --touch-swipe-min: 40px;
 }
@@ -128,15 +128,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .u-line{position:relative}
 .u-line::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .2s var(--ease)}
 .u-line:hover::after,.u-line:focus-visible::after{transform:scaleX(1);transform-origin:left}
-.chapters{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:var(--z-chapters);display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:var(--radius-md);transition:opacity var(--duration-fast) var(--ease),background-color .3s,border-color .3s}
-.chapters a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--radius-xs);font-size:12px;white-space:nowrap;color:rgba(255,255,255,.78);transition:color .2s,background-color .2s}
-.chapters a:hover,.chapters a:focus-visible{color:#fff;background:rgba(255,255,255,.08)}
-.chapters a[aria-current="location"]{color:#fff;background:rgba(255,255,255,.12)}
-.on-light .chapters{--glass-bg:rgba(244,239,230,.92);--glass-line:var(--glass-line-light)}
-.on-light .chapters a{color:var(--ink-2)}
-.on-light .chapters a[aria-current="location"],.on-light .chapters a:hover,.on-light .chapters a:focus-visible{color:var(--ink);background:var(--glass-bg-light)}
 .hint{transition:opacity var(--duration-fade) var(--ease)}
-.intro-on .chapters,.intro-on .corners,.intro-on .hint{opacity:0;pointer-events:none}
+.intro-on .corners,.intro-on .hint{opacity:0;pointer-events:none}
 .intro-on .clip{clip-path:inset(0 0 100% 0)}
 .intro-on #homeImg{transform:none}
 .skip-intro{display:none;position:fixed;right:24px;bottom:20px;z-index:var(--z-veil);padding:10px 14px;color:var(--bone);background:var(--black);border:1px solid var(--line-d);border-radius:var(--radius-md);font-size:12px}
@@ -270,7 +263,7 @@ body.flat{overflow:auto}
 .flat .scene{position:relative;visibility:visible;height:100vh;min-height:var(--scene-min-flat)}
 .flat .s-hist,.flat .s-cult{height:auto}
 .flat .step{position:relative;height:100vh;min-height:var(--scene-min-flat);visibility:visible}
-.flat .s-hist>.kick,.flat .s-hist>.scene-link,.flat .s-cult>.kick,.flat .s-cult>.scene-link,.flat .chapters,.flat .counter{display:none}
+.flat .s-hist>.kick,.flat .s-hist>.scene-link,.flat .s-cult>.kick,.flat .s-cult>.scene-link,.flat .counter{display:none}
 @media (max-width:1100px){.corners{gap:18px}.site-nav{gap:16px}.brand{font-size:18px}}
 @media (max-width:900px){
   .corners{grid-template-columns:auto 1fr auto;gap:12px;height:64px;padding:0 16px}
@@ -281,7 +274,7 @@ body.flat{overflow:auto}
   .menu-open .site-nav{display:grid}.menu-open .corners{background:var(--black);text-shadow:none}
   .on-light .site-nav,.menu-open.on-light .corners{background:var(--paper);color:var(--ink)}
   .site-nav a{display:flex;align-items:center;min-height:44px;padding:0 12px}
-  .chapters{display:none}.add{font-size:12px;padding:0 16px;white-space:nowrap;gap:12px}
+  .add{font-size:12px;padding:0 16px;white-space:nowrap;gap:12px}
   .home-place{display:none}.hint{bottom:24px}
   .s-dom .txt{left:24px;right:48px;top:auto;bottom:72px;transform:none}
   .s-dom .shade{background:var(--domain-shade-mobile)}
@@ -372,9 +365,6 @@ body.flat{overflow:auto}
 .foot a:hover,.foot button:hover{color:var(--ink)}
 .foot .copy{border-top:1px solid var(--line);padding-top:24px;font-size:13px}
 @media (max-width:900px){
-  .chapters{display:flex;left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);flex-direction:row;gap:0;max-width:calc(100vw - 24px);padding:4px;overflow-x:auto;scrollbar-width:none}
-  .chapters::-webkit-scrollbar{display:none}
-  .chapters a{min-height:36px;padding:0 8px;font-size:10px}
   .home-content{padding:112px 24px 104px}
   .home-content h1{font-size:clamp(46px,12vw,72px)}
   .s-shop .wrap{grid-template-columns:1fr;gap:32px;padding:96px 20px 80px;align-content:normal}
@@ -397,7 +387,6 @@ body.flat{overflow:auto}
 @media (max-width:360px){
   .panel{padding:18px}.fmt{padding:10px 8px}.formats{gap:6px}
   .home-content{padding-left:20px;padding-right:20px}
-  .chapters a{padding:0 6px;font-size:9px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -418,13 +407,6 @@ body.flat{overflow:auto}
   <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
   <button class="cart-btn u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier <b id="count" aria-live="polite">0</b></button>
 </header>
-<nav class="chapters glass" id="chapters" aria-label="Dans l'accueil">
-  <a href="#accueil" aria-current="location">Eygalières</a>
-  <a href="#huile">L'huile</a>
-  <a href="#domaine">Le domaine</a>
-  <a href="#galerie">Images</a>
-  <a href="#contact">Contact</a>
-</nav>
 <main id="scenes">
   <section class="scene s-home cur" id="accueil" aria-labelledby="home-title">
     <div class="clip" id="homeClip"><div class="bg"><img id="homeImg" src="/e/img/eygalieres.webp" alt="Eygalières et les Alpilles au coucher du soleil" fetchpriority="high"></div><div class="shade"></div></div>
@@ -509,7 +491,7 @@ body.flat{overflow:auto}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>Brouillon d'e-mail ouvert — envoyez-le vous-même : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
 <noscript><style>
-  .intro-on .corners,.intro-on .chapters{opacity:1;pointer-events:auto}
+  .intro-on .corners{opacity:1;pointer-events:auto}
   .intro-on .home-content{opacity:1;pointer-events:auto}
   .intro-on .clip{clip-path:none}.intro-on #homeImg{transform:none}
   .home-logo,.skip-intro{display:none}
@@ -520,8 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const body = document.body;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const framed = self !== top;
-  const scenes = $$('.scene'), chapLinks = $$('#chapters a');
-  const main = $('#scenes'), header = $('.corners'), chapters = $('#chapters');
+  const main = $('#scenes'), header = $('.corners');
   const clip = $('#homeClip'), himg = $('#homeImg'), homeLogo = $('#homeLogo');
   let introDone = false, currentLogo = null, chromeTick = false;
 
@@ -532,13 +513,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateChrome() {
     chromeTick = false;
-    const marker = innerHeight * .42;
-    let current = scenes[0];
-    scenes.forEach(scene => { if (scene.getBoundingClientRect().top <= marker) current = scene; });
-    chapLinks.forEach(link => {
-      if (link.getAttribute('href') === `#${current.id}`) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
     const footer = $('.foot').getBoundingClientRect();
     body.classList.toggle('on-light', footer.top <= 64 && footer.bottom > 64);
     body.classList.toggle('header-solid', scrollY > 100);
@@ -657,14 +631,14 @@ document.addEventListener('DOMContentLoaded', () => {
   toast.addEventListener('focusout', scheduleToast);
   const openCart = () => {
     lastFocus = document.activeElement; render(); hideToast(); body.classList.add('cart-open');
-    drawer.inert = false; drawer.setAttribute('aria-hidden', 'false'); main.inert = true; header.inert = true; chapters.inert = true;
+    drawer.inert = false; drawer.setAttribute('aria-hidden', 'false'); main.inert = true; header.inert = true;
     $$('[data-open-cart]').forEach(b => b.setAttribute('aria-expanded', 'true'));
     requestAnimationFrame(() => $('.x', drawer).focus());
   };
   const closeCart = () => {
     if (!body.classList.contains('cart-open')) return;
     body.classList.remove('cart-open'); drawer.setAttribute('aria-hidden', 'true'); drawer.inert = true;
-    main.inert = false; header.inert = false; chapters.inert = false;
+    main.inert = false; header.inert = false;
     $$('[data-open-cart]').forEach(b => b.setAttribute('aria-expanded', 'false')); hideToast();
     if (lastFocus?.isConnected) lastFocus.focus();
   };

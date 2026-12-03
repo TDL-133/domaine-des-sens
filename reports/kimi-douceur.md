@@ -23,3 +23,10 @@ Date : 03/12/2026 · branche `e-v2` · périmètre : `public/e/index.html` et ce
 - Captures relues dans `/tmp/dds-e-v2-kimi/` : `douceur-hero-desktop.png`, `douceur-huile-desktop.png`, `douceur-galerie-desktop.png` et leurs trois équivalents mobile.
 
 Aucun fichier de test modifié par cette lane, aucun déploiement. Validation Qwen communiquée par l’orchestrateur : **69/69 + 9/9 verts**. Dernière retouche Julien appliquée : seule la ligne « AOP bio, pressée au moulin. » subsiste dans `#huile`, avec les deux faits courts « Acquisition » et « Première huile » dans `#domaine`.
+
+## Retouche pré-déploiement — suppression du rail `chapters`
+
+- Markup `<nav class="chapters">`, styles desktop/mobile/noscript, token `--z-chapters`, token `--chapter-label-max` et JS `chapLinks` / `aria-current="location"` entièrement supprimés. Les références `inert` du tiroir à ce rail sont également retirées ; header, ancres CTA et panier restent fonctionnels.
+- Recherche finale : aucune occurrence `chapters`, `chapLinks`, `z-chapters`, `chapter-label` ou `aria-current="location"` dans `public/e/index.html`.
+- `bash scripts/check-pages.sh` : **0 KO**. `node --test tests/e/cart.test.cjs tests/e/static.test.cjs` : **69/69 verts**. JavaScript inline et `git diff --check` : verts.
+- `tests/e/integration.cjs` ne contient **aucune référence** à `.chapters`, `#chapters` ou `chapters` : aucun ajustement à signaler à Qwen S44. Fichiers de tests non modifiés.
