@@ -147,13 +147,21 @@ main{padding-top:0}
 .fmt{border-radius:2px}
 .page-intro h1{font-size:clamp(56px,4.5vw,64px)}
 .culture h2{font-size:clamp(42px,3.5vw,48px)}
-.mo .rv{opacity:0;transform:translateY(16px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.mo .rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .mo .rv.in{opacity:1;transform:none}
-.mo .rv-img{opacity:0;transition:opacity .3s var(--ease)}
+.mo .rv-img{opacity:0;transition:opacity .8s var(--ease)}
 .mo .rv-img.in{opacity:1}
+/* Brief 11 : gravures dévoilées au masque (clip-path) + fondu 900 ms ; textes légèrement décalés */
+.mo .culture-art{opacity:0;clip-path:inset(0 0 100% 0);transition:opacity .9s var(--ease),clip-path .9s var(--ease)}
+.mo .culture-art.in{opacity:1;clip-path:inset(0 0 0 0)}
+.mo .culture-copy{transition-delay:.15s}
 .foot{display:grid;grid-template-columns:1fr;gap:32px;padding:64px var(--gutter) 48px}
 .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 32px}
 .foot-brand .brand{font:500 20px/1.2 var(--serif)}
+/* Brief 11 : arbre fil conducteur — fond noir : arbre blanc (header + pied) */
+.brand-tree{height:38px;width:auto;display:block;filter:brightness(0) invert(1)}
+.corners .brand{padding:0;display:inline-flex;align-items:center}
+.foot-tree{height:40px;width:auto;display:block;margin-bottom:12px;filter:brightness(0) invert(1)}
 .foot address{margin-top:8px}
 .foot-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;border-top:1px solid var(--line-d);padding-top:32px}
 .foot-cols .lbl{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--d2);margin-bottom:12px}
@@ -176,7 +184,7 @@ main{padding-top:0}
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="corners on-dark">
-  <a class="brand u-line" href="/e/"><span class="brand-full">Le Domaine des Sens</span><span class="brand-short">DDS</span></a>
+  <a class="brand" href="/e/" aria-label="Le Domaine des Sens"><img class="brand-tree" src="/e/img/arbre.svg" alt="" aria-hidden="true"></a>
   <nav class="main-nav" aria-label="Navigation principale">
     <a class="u-line" href="/e/domaine/">Domaine</a>
     <a class="u-line" href="/e/cultures/" aria-current="page">Cultures</a>
@@ -205,6 +213,7 @@ main{padding-top:0}
 <footer class="foot">
   <div class="foot-top">
     <div class="foot-brand">
+      <img class="foot-tree" src="/e/img/arbre.svg" alt="" aria-hidden="true">
       <a class="brand u-line" href="/e/">Le Domaine des Sens</a>
       <address>433 chemin de Tourredon<br>13810 Eygalières</address>
     </div>
@@ -262,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !window.ScrollTrigger) return;
   document.documentElement.classList.add('mo');
   gsap.registerPlugin(ScrollTrigger);
-  $$('.rv, .rv-img').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 92%', onEnter: () => el.classList.add('in') }));
+  $$('.rv, .rv-img').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') }));
 });
 </script>
 </body>

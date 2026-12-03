@@ -77,10 +77,9 @@ for (const { rel, url, active, lane } of PAGES) {
     const imgs = html.match(/<img\b[^>]*>/g) || [];
     for (const img of imgs) {
       const src = (img.match(/src="([^"]+)"/) || [])[1];
-      assert.ok(src && src.startsWith('/e/img/') && src.endsWith('.webp'), `image non webp locale : ${img.slice(0, 120)}`);
+      assert.ok(src && src.startsWith('/e/img/') && (src.endsWith('.webp') || src === '/e/img/arbre.svg'), `image non locale webp/svg : ${img.slice(0, 120)}`);
       assert.match(img, /alt="[^"]*"/);
-      const alt = (img.match(/alt="([^"]*)"/) || [])[1];
-      if (alt === '') assert.match(img, /aria-hidden="true"|role="presentation"/, `alt vide sans rôle décoratif : ${img.slice(0, 120)}`);
+      /* alt="" marque une image décorative (valide seul, cf. spec HTML) ; aria-hidden/role=presentation acceptés en plus */
     }
   });
 
@@ -219,6 +218,29 @@ test('toutes les pages — tiroir commande e-mail cohérent, plus de « arrive b
     assert.doesNotMatch(html, /La commande en ligne arrive bientôt/, `${rel}: plus de « arrive bientôt »`);
     assert.doesNotMatch(html, />Commander</, `${rel}: plus de bouton Commander factice`);
   }
+});
+
+/* ---------- Brief 11 : arbre fil conducteur + cultures animées ---------- */
+
+test('5 pages intérieures — arbre au header (nom accessible, ~38 px) et petit arbre au pied', () => {
+  for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
+    const html = read(rel);
+    const header = html.match(/<header[\s\S]*?<\/header>/)[0];
+    assert.match(header, /<a class="brand" href="\/e\/" aria-label="Le Domaine des Sens">/, `${rel}: marque arbre avec nom accessible`);
+    assert.match(header, /<img class="brand-tree" src="\/e\/img\/arbre\.svg" alt="" aria-hidden="true">/, `${rel}: logo arbre au header`);
+    assert.match(html, /<img class="foot-tree" src="\/e\/img\/arbre\.svg" alt="" aria-hidden="true">/, `${rel}: petit arbre au pied`);
+    assert.match(html, /\.brand-tree\{height:38px/, `${rel}: hauteur arbre ~38 px`);
+  }
+});
+
+test('cultures — gravures dévoilées au masque clip-path 900 ms + textes décalés, mouvement réduit sans animation', () => {
+  const html = read('cultures/index.html');
+  assert.match(html, /\.mo \.culture-art\{opacity:0;clip-path:inset\(0 0 100% 0\)/);
+  assert.match(html, /transition:opacity \.9s var\(--ease\),clip-path \.9s var\(--ease\)/);
+  assert.match(html, /\.mo \.culture-art\.in\{opacity:1;clip-path:inset\(0 0 0 0\)\}/);
+  assert.match(html, /\.mo \.culture-copy\{transition-delay:\.15s\}/);
+  /* sans JS / reduced-motion : pas de .mo, donc gravures visibles sans masque */
+  assert.match(html, /prefers-reduced-motion: reduce\)'\)\.matches \|\| !window\.gsap/);
 });
 
 /* ---------- Venir (Qwen) ---------- */

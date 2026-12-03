@@ -146,6 +146,10 @@ main{padding-top:64px}
 .foot{display:grid;grid-template-columns:1fr;gap:32px;padding:64px var(--gutter) 48px}
 .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 32px}
 .foot-brand .brand{font:500 20px/1.2 var(--serif)}
+/* Brief 11 : arbre fil conducteur — header ~38 px + pied discret (fond clair : arbre noir) */
+.brand-tree{height:38px;width:auto;display:block}
+.corners .brand{padding:0;display:inline-flex;align-items:center}
+.foot-tree{height:40px;width:auto;display:block;margin-bottom:12px}
 .foot address{margin-top:8px}
 .foot-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;border-top:1px solid var(--line);padding-top:32px}
 .foot-cols .lbl{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:12px}
@@ -170,7 +174,7 @@ main{padding-top:64px}
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="corners on-light">
-  <a class="brand u-line" href="/e/"><span class="brand-full">Le Domaine des Sens</span><span class="brand-short">DDS</span></a>
+  <a class="brand" href="/e/" aria-label="Le Domaine des Sens"><img class="brand-tree" src="/e/img/arbre.svg" alt="" aria-hidden="true"></a>
   <nav class="main-nav" aria-label="Navigation principale">
     <a class="u-line" href="/e/domaine/">Domaine</a>
     <a class="u-line" href="/e/cultures/">Cultures</a>
@@ -194,6 +198,7 @@ main{padding-top:64px}
 <footer class="foot">
   <div class="foot-top">
     <div class="foot-brand">
+      <img class="foot-tree" src="/e/img/arbre.svg" alt="" aria-hidden="true">
       <a class="brand u-line" href="/e/">Le Domaine des Sens</a>
       <address>433 chemin de Tourredon<br>13810 Eygalières</address>
     </div>
