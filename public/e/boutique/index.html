@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boutique · Le Domaine des Sens</title>
-<meta name="description" content="Huile d'olive AOP bio du Domaine des Sens à Eygalières : 50 cl, 25 cl et bidon 2 L. La commande en ligne arrive bientôt, commande par email.">
+<meta name="description" content="Huile d'olive AOP bio du Domaine des Sens à Eygalières : 25 cl, 50 cl et bidon 2 L. Commande par e-mail uniquement, aucun paiement sur ce site.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/e/favicon.svg">
 <link rel="preload" href="/e/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -273,6 +273,26 @@
   .card h2{font-size:26px}
   .card .use{font-size:14px;color:var(--ink-2);flex:1}
   .card .add{margin-top:8px}
+  /* Carte produit : format + prix sur une ligne, quantité et ajout par carte (P1.1) */
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .card-head h2{font-size:clamp(32px,3vw,44px);line-height:1}
+  .card-head .price{font:600 clamp(18px,1.6vw,22px)/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .card .product{font:500 15px var(--sans);color:var(--ink);margin-top:-4px}
+  .card-buy{display:grid;gap:10px;margin-top:8px}
+  .card-buy .qty{justify-self:start}
+  .card-buy .add{width:100%;margin-top:0}
+  .confirm{min-height:20px;font-size:13px;color:var(--olive);margin-top:2px}
+  .order-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;margin-bottom:48px;border-top:1px solid var(--line)}
+  .order-note{font-size:14px;color:var(--ink-2)}
+  .order-note strong{color:var(--ink);font-weight:600}
+  .see-cart{font-size:14px;font-weight:600}
+  .usages{padding:0 0 96px}
+  .usages h2{font-size:clamp(28px,3vw,40px);margin-bottom:24px}
+  .usages-list{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .usages-list li{display:grid;gap:6px}
+  .usages-list b{font:600 15px var(--sans)}
+  .usages-list span{font-size:14px;color:var(--ink-2)}
+  @media (max-width:900px){.usages-list{grid-template-columns:1fr}.usages{padding-bottom:64px}.order-bar{margin-bottom:32px}}
 
   /* Configurateur (repris de E, adapté Paper) */
   .config{display:grid;grid-template-columns:var(--product-columns);gap:var(--gap-product);align-items:center;padding:0 0 96px}
@@ -318,8 +338,8 @@
   .line{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
   .line img{width:72px;height:72px;object-fit:cover;border-radius:8px}
   .line b{display:block;font-weight:600;font-size:15px}
-  .line small{color:var(--ink-2);font-size:13px}
-  .line .qty{margin-top:8px;border-color:var(--line)}
+  .line small{display:block;color:var(--ink-2);font-size:13px;margin-bottom:12px}
+  .line .qty{margin-top:0;border-color:var(--line)}
   .line .qty button{width:30px;height:30px;font-size:15px}
   .line .p{font-weight:600;font-variant-numeric:tabular-nums}
   .empty{padding:56px 0;text-align:center;color:var(--ink-2)}
@@ -441,52 +461,55 @@ main{padding-top:64px}
       <a class="more u-line" href="/e/cultures/#olive">Découvrir la culture de l'olive</a>
     </div>
 
-    <div class="grid" aria-label="Les trois formats">
-      <article class="card rv">
-        <figure><img src="/e/img/bouteille-grande-768x768.webp" alt="Bouteille d'huile d'olive du Domaine des Sens, 50 cl" width="768" height="768" fetchpriority="high"></figure>
-        <h2>Huile d'olive · 50 cl</h2>
-        <p class="use">Pour la table, en filet au moment de servir</p>
-        <button class="add" type="button" data-add="0"><span>Ajouter au panier</span><span class="pr">20 €</span></button>
-      </article>
-      <article class="card rv">
-        <figure><img src="/e/img/bouteille-petite-768x768.webp" alt="Bouteille d'huile d'olive du Domaine des Sens, 25 cl" width="768" height="768" loading="lazy"></figure>
-        <h2>Huile d'olive · 25 cl</h2>
+    <div class="grid" aria-label="Les trois formats, du plus petit au plus grand">
+      <article class="card rv" data-format="25" data-name="Huile d'olive · 25 cl" data-price="11" data-img="/e/img/bouteille-petite-768x768.webp">
+        <figure><img src="/e/img/bouteille-petite-768x768.webp" alt="Bouteille d'huile d'olive du Domaine des Sens, 25 cl" width="768" height="768" fetchpriority="high"></figure>
+        <div class="card-head"><h2>25 cl</h2><span class="price">11 €</span></div>
+        <p class="product">Huile d'olive</p>
         <p class="use">Pour goûter, ou pour offrir</p>
-        <button class="add" type="button" data-add="1"><span>Ajouter au panier</span><span class="pr">11 €</span></button>
+        <div class="card-buy">
+          <div class="qty"><button type="button" class="qm" aria-label="Retirer un 25 cl" disabled>−</button><span class="q" aria-live="polite">1</span><button type="button" class="qp" aria-label="Ajouter un 25 cl">+</button></div>
+          <button class="add" type="button" data-add="25"><span>Ajouter au panier</span></button>
+        </div>
+        <p class="confirm" aria-live="polite"></p>
       </article>
-      <article class="card rv">
+      <article class="card rv" data-format="50" data-name="Huile d'olive · 50 cl" data-price="20" data-img="/e/img/bouteille-grande-768x768.webp">
+        <figure><img src="/e/img/bouteille-grande-768x768.webp" alt="Bouteille d'huile d'olive du Domaine des Sens, 50 cl" width="768" height="768" loading="lazy"></figure>
+        <div class="card-head"><h2>50 cl</h2><span class="price">20 €</span></div>
+        <p class="product">Huile d'olive</p>
+        <p class="use">Pour la table, en filet au moment de servir</p>
+        <div class="card-buy">
+          <div class="qty"><button type="button" class="qm" aria-label="Retirer un 50 cl" disabled>−</button><span class="q" aria-live="polite">1</span><button type="button" class="qp" aria-label="Ajouter un 50 cl">+</button></div>
+          <button class="add" type="button" data-add="50"><span>Ajouter au panier</span></button>
+        </div>
+        <p class="confirm" aria-live="polite"></p>
+      </article>
+      <article class="card rv" data-format="2" data-name="Bidon d'huile d'olive · 2 L" data-price="69" data-img="/e/img/bidon-grand-768x768.webp">
         <figure><img src="/e/img/bidon-grand-768x768.webp" alt="Bidon d'huile d'olive du Domaine des Sens, 2 L" width="768" height="768" loading="lazy"></figure>
-        <h2>Bidon d'huile d'olive · 2 L</h2>
+        <div class="card-head"><h2>2 L</h2><span class="price">69 €</span></div>
+        <p class="product">Bidon d'huile d'olive</p>
         <p class="use">Pour cuisiner tous les jours</p>
-        <button class="add" type="button" data-add="2"><span>Ajouter au panier</span><span class="pr">69 €</span></button>
+        <div class="card-buy">
+          <div class="qty"><button type="button" class="qm" aria-label="Retirer un 2 L" disabled>−</button><span class="q" aria-live="polite">1</span><button type="button" class="qp" aria-label="Ajouter un 2 L">+</button></div>
+          <button class="add" type="button" data-add="2"><span>Ajouter au panier</span></button>
+        </div>
+        <p class="confirm" aria-live="polite"></p>
       </article>
     </div>
 
-    <section class="config" id="configurateur" aria-label="Configurateur">
-      <div class="stage rv" id="stage">
-        <div class="tilt" id="tilt">
-          <img class="on" data-f="0" src="/e/img/bouteille-grande-768x768.webp" alt="Bouteille d'huile d'olive, 50 cl" width="768" height="768">
-          <img data-f="1" src="/e/img/bouteille-petite-768x768.webp" alt="Bouteille d'huile d'olive, 25 cl" width="768" height="768" loading="lazy">
-          <img data-f="2" src="/e/img/bidon-grand-768x768.webp" alt="Bidon d'huile d'olive, 2 L" width="768" height="768" loading="lazy">
-        </div>
-      </div>
-      <div class="panel rv">
-        <h2>Composer votre commande</h2>
-        <p class="lead">Choisissez un format et une quantité, le panier s'ouvre à droite.</p>
-        <div class="formats" role="radiogroup" aria-label="Format">
-          <button class="fmt" type="button" role="radio" aria-checked="true" tabindex="0" data-i="0" data-name="Huile d'olive · 50 cl" data-price="20" data-use="Pour la table, en filet au moment de servir" data-img="/e/img/bouteille-grande-768x768.webp"><b>50 cl</b><span>20 €</span></button>
-          <button class="fmt" type="button" role="radio" aria-checked="false" tabindex="-1" data-i="1" data-name="Huile d'olive · 25 cl" data-price="11" data-use="Pour goûter, ou pour offrir" data-img="/e/img/bouteille-petite-768x768.webp"><b>25 cl</b><span>11 €</span></button>
-          <button class="fmt" type="button" role="radio" aria-checked="false" tabindex="-1" data-i="2" data-name="Bidon d'huile d'olive · 2 L" data-price="69" data-use="Pour cuisiner tous les jours" data-img="/e/img/bidon-grand-768x768.webp"><b>2 L</b><span>69 €</span></button>
-        </div>
-        <p class="use" id="use">Pour la table, en filet au moment de servir</p>
-        <div class="buy">
-          <div class="qty"><button type="button" id="qm" aria-label="Retirer un" disabled>−</button><span id="q" aria-live="polite">1</span><button type="button" id="qp" aria-label="Ajouter un">+</button></div>
-          <button class="add" type="button" id="add"><span>Ajouter au panier</span><span class="pr" id="pr">20 €</span></button>
-        </div>
-        <div class="assur"><span>Option cadeau avec un mot écrit à la main</span></div>
-        <p class="shop-note">La commande en ligne arrive bientôt — ou écrivez-nous : <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></p>
-        <noscript><p class="noscript-note">Sans JavaScript, commandez directement par email : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a>.</p></noscript>
-      </div>
+    <div class="order-bar rv">
+      <p class="order-note"><strong>Commande par e-mail uniquement.</strong> Aucun paiement sur ce site.</p>
+      <a class="see-cart u-line" href="#cart-drawer" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Voir le panier</a>
+    </div>
+    <noscript><p class="noscript-note">Sans JavaScript, commandez directement par e-mail : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a>.</p></noscript>
+
+    <section class="usages rv" aria-label="Usages de l'huile">
+      <h2>À table, en cadeau, en cuisine</h2>
+      <ul class="usages-list">
+        <li><b>À table</b><span>Pour la table, en filet au moment de servir</span></li>
+        <li><b>En cadeau</b><span>Pour goûter, ou pour offrir</span></li>
+        <li><b>En cuisine</b><span>Pour cuisiner tous les jours</span></li>
+      </ul>
     </section>
   </div>
 </main>
@@ -518,11 +541,13 @@ main{padding-top:64px}
       <textarea class="gift-msg" id="gift-message" placeholder="Votre message"></textarea>
     </div>
     <div class="total"><span>Total</span><b id="total">0 €</b></div>
-    <button class="checkout" type="button" id="checkout">Commander</button>
-    <p class="shop-note">La commande en ligne arrive bientôt — ou écrivez-nous : <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></p>
+    <p class="order-note"><strong>Commande par e-mail uniquement.</strong> Aucun paiement sur ce site.</p>
+    <button class="checkout" type="button" id="checkout">Préparer un e-mail</button>
+    <p class="shop-note">Ou écrivez-nous : <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></p>
+    <a id="order-link" hidden href="mailto:contact@ledomainedessens.fr"></a>
   </div>
 </div>
-<div class="toast" id="toast" role="status">La commande en ligne arrive bientôt. Pour commander : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
+<div class="toast" id="toast" role="status">Brouillon d'e-mail ouvert — envoyez-le vous-même : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
 
 <script src="/e/vendor/gsap.min.js" defer></script>
 <script src="/e/vendor/ScrollTrigger.min.js" defer></script>
@@ -539,9 +564,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const KEY = 'dds-e-cart';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  /* Produits : source de vérité = les radios du configurateur */
-  const radios = $$('.fmt');
-  const PRODUCTS = radios.map(b => ({ name: b.dataset.name, img: b.dataset.img, p: +b.dataset.price, use: b.dataset.use }));
+  /* Produits : source de vérité = les cartes (data-format stable, indépendant de l'ordre d'affichage) */
+  const cards = $$('.card[data-format]');
+  const PRODUCTS = {};
+  cards.forEach(card => { PRODUCTS[card.dataset.format] = { name: card.dataset.name, img: card.dataset.img, p: +card.dataset.price }; });
 
   /* Panier persistant entre pages (clé documentée dans reports/qwen-build.md) */
   function load() {
@@ -581,13 +607,13 @@ document.addEventListener('DOMContentLoaded', () => {
     openers.forEach(b => b.setAttribute('aria-expanded', 'false'));
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
   }
-  openers.forEach(b => b.addEventListener('click', openCart));
+  openers.forEach(b => b.addEventListener('click', e => { e.preventDefault(); openCart(); }));
   $$('[data-close-cart]').forEach(b => b.addEventListener('click', closeCart));
   document.addEventListener('keydown', e => {
     if (!body.classList.contains('cart-open')) return;
     if (e.key === 'Escape') { e.preventDefault(); closeCart(); return; }
     if (e.key !== 'Tab') return;
-    const f = $$('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])', drawer).filter(el => !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+    const f = $$('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])', drawer).filter(el => !el.disabled && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
     if (!drawer.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
@@ -595,48 +621,22 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  /* Configurateur : radios roving tabindex, quantité, prix */
-  let cur = 0, q = 1;
-  const imgs = $$('#tilt img'), price = $('#pr'), use = $('#use');
-  function refreshPrice(animate) {
-    if (!C) return;
-    const target = PRODUCTS[cur].p * q;
-    if (animate && window.gsap && !reduce) {
-      const o = { v: parseFloat(price.textContent.replace(/[^\d]/g, '')) || 0 };
-      gsap.to(o, { v: target, duration: .3, ease: 'power2.out', onUpdate: () => price.textContent = C.formatPrice(Math.round(o.v)) });
-    } else price.textContent = C.formatPrice(target);
-  }
-  function select(i, focus) {
-    cur = i;
-    radios.forEach((b, j) => { b.setAttribute('aria-checked', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
-    imgs.forEach(im => im.classList.toggle('on', im.dataset.f === String(i)));
-    use.textContent = PRODUCTS[i].use;
-    if (window.gsap && !reduce) gsap.fromTo(use, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .3, ease: 'power2.out' });
-    refreshPrice(false);
-    if (focus) radios[i].focus();
-  }
-  radios.forEach((b, i) => {
-    b.addEventListener('click', () => select(i, false));
-    b.addEventListener('keydown', e => {
-      const n = radios.length;
-      if (['ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); select((i + 1) % n, true); }
-      else if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); select((i - 1 + n) % n, true); }
-      else if (e.key === 'Home') { e.preventDefault(); select(0, true); }
-      else if (e.key === 'End') { e.preventDefault(); select(n - 1, true); }
-      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); select(i, false); }
+  /* Quantité + ajout PAR CARTE : le panier ne s'ouvre pas automatiquement (P1.1).
+     Confirmation annoncée près du bouton, compteur à jour, lien « Voir le panier » visible. */
+  function bump() { const c = $('.cart-btn'); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 320); }
+  cards.forEach(card => {
+    const fmt = card.dataset.format, product = PRODUCTS[fmt];
+    const qm = $('.qm', card), qp = $('.qp', card), qEl = $('.q', card), confirm = $('.confirm', card);
+    let q = 1;
+    qm.addEventListener('click', () => { if (q > 1) { q--; qEl.textContent = q; qm.disabled = q === 1; } });
+    qp.addEventListener('click', () => { q++; qEl.textContent = q; qm.disabled = false; });
+    $('[data-add]', card).addEventListener('click', () => {
+      if (!C) return;
+      C.addItem(cart, product, q);
+      render(); bump();
+      confirm.textContent = `${q} × ${fmt === '2' ? '2 L' : fmt + ' cl'} ajoutées au panier`;
     });
   });
-  $('#qm').addEventListener('click', () => { if (q > 1) { q--; $('#q').textContent = q; $('#qm').disabled = q === 1; refreshPrice(true); } });
-  $('#qp').addEventListener('click', () => { q++; $('#q').textContent = q; $('#qm').disabled = false; refreshPrice(true); });
-
-  function bump() { const c = $('.cart-btn'); c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 320); }
-  function addToCart(product, quantity) {
-    if (!C) return;
-    C.addItem(cart, product, quantity);
-    render(); bump(); openCart();
-  }
-  $('#add').addEventListener('click', () => addToCart(PRODUCTS[cur], q));
-  $$('[data-add]').forEach(b => b.addEventListener('click', () => addToCart(PRODUCTS[+b.dataset.add], 1)));
   $('#lines').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !C) return;
     const name = b.dataset.inc || b.dataset.dec;
@@ -644,12 +644,18 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   });
 
-  /* Cadeau + checkout non connecté (toast + mailto, SPEC) */
+  /* Cadeau + commande par e-mail (P0.4) : « Préparer un e-mail » ouvre un brouillon mailto
+     avec le récapitulatif du panier. Aucun paiement, aucun envoi automatique. */
   $('#gift').addEventListener('change', e => $('#dfoot').classList.toggle('gift-on', e.target.checked));
-  const toast = $('#toast');
+  const toast = $('#toast'), orderLink = $('#order-link');
   let toastTimer;
   const hideLater = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('on'), 2200); };
-  $('#checkout').addEventListener('click', () => { toast.classList.add('on'); hideLater(); });
+  $('#checkout').addEventListener('click', () => {
+    if (!C) return;
+    orderLink.href = C.orderEmail(cart, { gift: $('#gift').checked, giftMessage: $('#gift-message').value });
+    orderLink.click();
+    toast.classList.add('on'); hideLater();
+  });
   toast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
   toast.addEventListener('mouseleave', hideLater);
   toast.addEventListener('focusin', () => clearTimeout(toastTimer));

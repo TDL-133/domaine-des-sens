@@ -152,38 +152,73 @@ test('format radios implement roving tabindex and the quantity is announced', ()
 
 test('reduced motion stays instant and luxe removes infinite decoration', () => {
   const html = read('index.html');
-  assert.match(html, /behavior:\s*reduce\s*\?\s*'auto'\s*:\s*'smooth'/);
+  /* flux naturel : le mouvement réduit force le défilement natif auto et coupe toute animation */
+  assert.match(html, /@media \(prefers-reduced-motion:reduce\)/);
+  assert.match(html, /prefers-reduced-motion:reduce\)\{[\s\S]*?scroll-behavior:auto/);
+  assert.match(html, /animation:none!important/);
   assert.doesNotMatch(html, /\.breathe\(/);
   assert.doesNotMatch(html, /id="cursor"/);
   assert.doesNotMatch(html, /stage\.addEventListener\('mousemove'/);
-  assert.match(html, /@media \(prefers-reduced-motion:reduce\)/);
 });
 
-/* ---------- Boutique (Qwen) ---------- */
+/* ---------- Boutique (Qwen) — P0/P1 : cartes par format, commande e-mail ---------- */
 
-test('boutique — 3 produits aux prix du site actuel, configurateur roving tabindex', () => {
+test('boutique — 3 cartes ordre croissant 25→50→2 L, prix du site, format+prix une ligne', () => {
   const html = read('boutique/index.html');
-  const radios = [...html.matchAll(/<button class="fmt"[^>]*>/g)].map(m => m[0]);
-  assert.equal(radios.length, 3);
-  assert.equal(radios.filter(r => /role="radio"/.test(r)).length, 3);
-  assert.equal(radios.filter(r => /tabindex="0"/.test(r)).length, 1);
-  assert.equal(radios.filter(r => /tabindex="-1"/.test(r)).length, 2);
-  assert.match(html, /data-price="20"/);
-  assert.match(html, /data-price="11"/);
-  assert.match(html, /data-price="69"/);
-  assert.match(html, /50 cl/);
-  assert.match(html, /25 cl/);
-  assert.match(html, /2 L/);
-  assert.match(html, /id="q" aria-live="polite"/);
-  for (const id of ['qm', 'qp', 'add', 'pr', 'use', 'lines']) assert.match(html, new RegExp(`id="${id}"`));
+  const cards = [...html.matchAll(/<article class="card rv" data-format="([^"]+)"[^>]*data-price="([^"]+)"/g)].map(m => ({ fmt: m[1], price: m[2] }));
+  assert.deepEqual(cards.map(c => c.fmt), ['25', '50', '2'], 'ordre croissant 25 cl → 50 cl → 2 L');
+  assert.deepEqual(cards.map(c => c.price), ['11', '20', '69'], 'prix du site actuel (à reconfirmer)');
+  /* plus de configurateur redondant dans la boutique (un seul par surface, SPEC) */
+  assert.doesNotMatch(html, /class="config"|id="configurateur"|class="fmt"/);
+  /* format + prix lisibles sur une ligne dans chaque carte */
+  assert.match(html, /<h2>25 cl<\/h2><span class="price">11 €<\/span>/);
+  assert.match(html, /<h2>50 cl<\/h2><span class="price">20 €<\/span>/);
+  assert.match(html, /<h2>2 L<\/h2><span class="price">69 €<\/span>/);
+  assert.equal((html.match(/<div class="card-head">/g) || []).length, 3);
 });
 
-test('boutique — checkout non connecté : toast + mailto, aucune promesse de paiement', () => {
+test('boutique — +/− et ajout par carte, confirmation aria-live, « Voir le panier », pas d\'ouverture auto', () => {
   const html = read('boutique/index.html');
+  const cards = html.split('<article class="card rv"').slice(1);
+  assert.equal(cards.length, 3);
+  for (const c of cards) {
+    assert.match(c, /class="qm"/);
+    assert.match(c, /class="qp"/);
+    assert.match(c, /class="q" aria-live="polite"/);
+    assert.match(c, /data-add="/);
+    assert.match(c, /class="confirm" aria-live="polite"/);
+  }
+  assert.match(html, /Voir le panier/);
+  /* le handler d'ajout par carte n'ouvre PAS le tiroir et annonce la confirmation */
+  const addHandler = html.match(/\$\('\[data-add\]', card\)\.addEventListener\('click', \(\) => \{[\s\S]*?\}\);/);
+  assert.ok(addHandler, 'handler d\'ajout par carte absent');
+  assert.doesNotMatch(addHandler[0], /openCart\(\)/);
+  assert.match(addHandler[0], /confirm\.textContent/);
+});
+
+test('boutique — commande par e-mail claire, aucun paiement, pas de page Commande factice', () => {
+  const html = read('boutique/index.html');
+  assert.match(html, /Commande par e-mail uniquement/);
+  assert.match(html, /Aucun paiement sur ce site/);
+  assert.match(html, /Préparer un e-mail/);
+  assert.match(html, /id="order-link"/);
   assert.match(html, /mailto:contact@ledomainedessens\.fr/);
-  assert.match(html, /La commande en ligne arrive bientôt/);
+  assert.doesNotMatch(html, /La commande en ligne arrive bientôt/);
   assert.doesNotMatch(html, /Paiement sécurisé/);
   assert.doesNotMatch(html, /action="mailto:/);
+  assert.doesNotMatch(html, /href="\/e\/commande\/"/);
+});
+
+test('toutes les pages — tiroir commande e-mail cohérent, plus de « arrive bientôt » ni « Commander »', () => {
+  for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
+    const html = read(rel);
+    assert.match(html, /Préparer un e-mail/, `${rel}: bouton Préparer un e-mail`);
+    assert.match(html, /Commande par e-mail uniquement/, `${rel}: mention commande e-mail`);
+    assert.match(html, /Aucun paiement sur ce site/, `${rel}: aucun paiement`);
+    assert.match(html, /id="order-link"/, `${rel}: lien mailto récap`);
+    assert.doesNotMatch(html, /La commande en ligne arrive bientôt/, `${rel}: plus de « arrive bientôt »`);
+    assert.doesNotMatch(html, />Commander</, `${rel}: plus de bouton Commander factice`);
+  }
 });
 
 /* ---------- Venir (Qwen) ---------- */
@@ -193,6 +228,7 @@ test('venir — adresse, itinéraire sécurisé, formulaire mailto fiable sans b
   assert.match(html, /433 chemin de Tourredon/i);
   assert.match(html, /13810 Eygalières/);
   assert.match(html, /Eygalières/);
+  assert.match(html, /<h1[^>]*>Contact et accès<\/h1>/, 'titre principal Contact et accès (P1.3)');
   const maps = html.match(/<a[^>]+href="https:\/\/maps\.google\.com\/[^"]*"[^>]*>/);
   assert.ok(maps, 'lien Google Maps absent');
   assert.match(maps[0], /rel="noopener"/);

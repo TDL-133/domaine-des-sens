@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Venir au domaine · Le Domaine des Sens</title>
+<title>Contact et accès · Le Domaine des Sens</title>
 <meta name="description" content="Venir au Domaine des Sens : 433 chemin de Tourredon, 13810 Eygalières, au pied des Alpilles. Itinéraire, adresse et contact par email.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/e/favicon.svg">
@@ -301,8 +301,8 @@
   .line{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
   .line img{width:72px;height:72px;object-fit:cover;border-radius:8px}
   .line b{display:block;font-weight:600;font-size:15px}
-  .line small{color:var(--ink-2);font-size:13px}
-  .line .qty{margin-top:8px;border-color:var(--line);display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px}
+  .line small{display:block;color:var(--ink-2);font-size:13px;margin-bottom:12px}
+  .line .qty{margin-top:0;border-color:var(--line);display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px}
   .line .qty button{width:30px;height:30px;font-size:15px}
   .line .qty span{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
   .line .p{font-weight:600;font-variant-numeric:tabular-nums}
@@ -319,6 +319,8 @@
   .checkout{height:54px;border-radius:12px;background:var(--ink);color:var(--paper);font-weight:600;transition:transform var(--duration-ui) var(--ease)}
   .checkout:active{transform:scale(.98)}
   .shop-note{margin-top:0;font-size:13px;color:var(--ink-2)}
+  .order-note{font-size:14px;color:var(--ink-2)}
+  .order-note strong{color:var(--ink);font-weight:600}
   .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:8px;font-size:14px;transition:opacity var(--duration-instant),transform var(--duration-instant);pointer-events:none;z-index:95;max-width:min(92vw,480px)}
   .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
   .toast a{text-decoration:underline}
@@ -415,11 +417,11 @@ main{padding-top:0}
 </header>
 
 <main id="main">
-  <section class="hero" aria-label="Eygalières">
+  <section class="hero" aria-label="Contact et accès">
     <div class="bg"><img src="/e/img/eygalieres.webp" alt="Eygalières et les Alpilles au coucher du soleil" fetchpriority="high"></div>
     <div class="shade"></div>
-    <h1 class="giant" id="giant">Eygalières</h1>
-    <p class="place">Au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon.</p>
+    <h1 class="giant" id="giant">Contact et accès</h1>
+    <p class="place">Eygalières — au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon.</p>
   </section>
 
   <div class="come-row">
@@ -495,11 +497,13 @@ main{padding-top:0}
       <textarea class="gift-msg" id="gift-message" placeholder="Votre message"></textarea>
     </div>
     <div class="total"><span>Total</span><b id="total">0 €</b></div>
-    <button class="checkout" type="button" id="checkout">Commander</button>
-    <p class="shop-note">La commande en ligne arrive bientôt — ou écrivez-nous : <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></p>
+    <p class="order-note"><strong>Commande par e-mail uniquement.</strong> Aucun paiement sur ce site.</p>
+    <button class="checkout" type="button" id="checkout">Préparer un e-mail</button>
+    <p class="shop-note">Ou écrivez-nous : <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></p>
+    <a id="order-link" hidden href="mailto:contact@ledomainedessens.fr"></a>
   </div>
 </div>
-<div class="toast" id="toast" role="status">La commande en ligne arrive bientôt. Pour commander : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
+<div class="toast" id="toast" role="status">Brouillon d'e-mail ouvert — envoyez-le vous-même : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
 
 <script src="/e/vendor/gsap.min.js" defer></script>
 <script src="/e/vendor/ScrollTrigger.min.js" defer></script>
@@ -573,10 +577,15 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   });
   $('#gift').addEventListener('change', e => $('#dfoot').classList.toggle('gift-on', e.target.checked));
-  const toast = $('#toast');
+  const toast = $('#toast'), orderLink = $('#order-link');
   let toastTimer;
   const hideLater = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('on'), 2200); };
-  $('#checkout').addEventListener('click', () => { toast.classList.add('on'); hideLater(); });
+  $('#checkout').addEventListener('click', () => {
+    if (!C) return;
+    orderLink.href = C.orderEmail(cart, { gift: $('#gift').checked, giftMessage: $('#gift-message').value });
+    orderLink.click();
+    toast.classList.add('on'); hideLater();
+  });
   toast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
   toast.addEventListener('mouseleave', hideLater);
   toast.addEventListener('focusin', () => clearTimeout(toastTimer));
