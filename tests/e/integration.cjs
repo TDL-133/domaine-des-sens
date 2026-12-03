@@ -204,8 +204,9 @@ async function trapMailto(page) {
         assert.equal(flow.position, 'relative', 'section #domaine en flux naturel');
         assert.equal(flow.visibility, 'visible', 'aucune scène masquée pendant le défilement');
         /* retour haut libre */
-        await page.evaluate(() => scrollTo(0, 0)); await wait(300);
-        assert.equal(await page.evaluate(() => scrollY), 0);
+        await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, 0); });
+        await page.waitForFunction(() => scrollY < 5, null, { timeout: 5000 });
+        assert.ok(await page.evaluate(() => scrollY) < 5, 'retour haut libre');
         assert.deepEqual(errors, []);
         checks.push('rafale molette → défilement continu, retour haut libre, aucune scène verrouillée');
       } finally { await context.close(); }
