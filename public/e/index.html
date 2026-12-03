@@ -439,7 +439,7 @@ body.flat{overflow:auto}
           <div class="qty"><button type="button" id="qm" aria-label="Retirer un" disabled>−</button><span id="q" aria-live="polite">1</span><button type="button" id="qp" aria-label="Ajouter un">+</button></div>
           <button class="add" type="button" id="add"><span>Ajouter au panier</span><span class="pr" id="pr">20 €</span></button>
         </div>
-        <div class="assur"><span>Option cadeau avec un mot écrit à la main</span><span>Commande par e-mail — la commande en ligne arrive bientôt</span></div>
+        <div class="assur"><span>Option cadeau avec un mot écrit à la main</span><span>Commande par e-mail uniquement. Aucun paiement sur ce site.</span></div>
         <div class="shop-links"><a class="more u-line" href="/e/boutique/">Voir les formats</a></div>
       </div>
     </div>
@@ -485,10 +485,13 @@ body.flat{overflow:auto}
     <label class="gift"><input type="checkbox" id="gift" aria-controls="gift-message"> C'est un cadeau : ajouter un mot écrit à la main dans le colis</label>
     <div class="gift-field"><label class="gift-label" for="gift-message">Votre message</label><textarea class="gift-msg" id="gift-message" placeholder="Votre message"></textarea></div>
     <div class="total"><span>Total</span><b id="total">0 €</b></div>
-    <button class="checkout" type="button" id="checkout">Commander</button>
+    <p class="order-note"><strong>Commande par e-mail uniquement.</strong> Aucun paiement sur ce site.</p>
+    <button class="checkout" type="button" id="checkout">Préparer un e-mail</button>
+    <p class="shop-note">Ou écrivez-nous : <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></p>
+    <a id="order-link" hidden href="mailto:contact@ledomainedessens.fr"></a>
   </div>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite" hidden><span>La commande en ligne arrive bientôt. Pour commander :</span> <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>Brouillon d'e-mail ouvert — envoyez-le vous-même : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
 <noscript><style>
   .intro-on .corners,.intro-on .chapters{opacity:1;pointer-events:auto}
   .intro-on .home-content{opacity:1;pointer-events:auto}
@@ -681,7 +684,13 @@ document.addEventListener('DOMContentLoaded', () => {
   $$('[data-open-cart]').forEach(b => b.addEventListener('click', openCart));
   $$('[data-close-cart]').forEach(b => b.addEventListener('click', closeCart));
   $('#gift').addEventListener('change', e => $('#dfoot').classList.toggle('gift-on', e.target.checked));
-  $('#checkout').addEventListener('click', showToast);
+  const orderLink = $('#order-link');
+  $('#checkout').addEventListener('click', () => {
+    if (!Cart) return;
+    orderLink.href = Cart.orderEmail(cart, { gift: $('#gift').checked, giftMessage: $('#gift-message').value });
+    orderLink.click();
+    showToast();
+  });
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeCart(); return; }
     if (e.key !== 'Tab' || !body.classList.contains('cart-open')) return;
