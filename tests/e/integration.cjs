@@ -533,6 +533,65 @@ async function trapMailto(page) {
       } finally { await reduced.close(); }
     });
 
+    /* ---------- Accueil : seuls les décors peuvent dépasser de la barre vitrée ---------- */
+    await run('accueil-header-fin', async checks => {
+      for (const [width, height] of [[1440, 900], [320, 568], [390, 844]]) {
+        const mobile = width < 500;
+        const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, locale: 'fr-FR' });
+        try {
+          const { page, errors } = await openPage(context, base);
+          const checkBar = async (light) => {
+            if (light) {
+              // Un pied plus court que la fenêtre ne peut pas remonter sous la barre.
+              const footHeight = await page.locator('.foot').evaluate(el => el.getBoundingClientRect().height);
+              if (footHeight < height - 64) await page.setViewportSize({ width, height: Math.floor(footHeight) + 32 });
+            }
+            await page.evaluate(light => {
+              window.scrollTo({ top: light ? document.scrollingElement.scrollHeight : 320, behavior: 'instant' });
+            }, light);
+            await page.waitForFunction(light => document.body.classList.contains('header-solid') && document.body.classList.contains('on-light') === light, light, { timeout: 5000 });
+            const layout = await page.evaluate(mobile => {
+              const header = document.querySelector('header');
+              const bar = header.getBoundingClientRect();
+              const logo = header.querySelector('.brand-mark').getBoundingClientRect();
+              const selector = mobile ? '.menu-toggle, .cart-btn' : '.site-nav a, .cart-btn';
+              const controls = [...header.querySelectorAll(selector)].map(el => {
+                const { top, bottom } = el.getBoundingClientRect();
+                return { label: el.textContent.trim(), top, bottom };
+              });
+              return { top: bar.top, bottom: bar.bottom, height: bar.height, logoBottom: logo.bottom, logoHeight: logo.height,
+                controls, blur: getComputedStyle(header).backdropFilter, overflow: document.scrollingElement.scrollWidth > innerWidth + 1 };
+            }, mobile);
+            assert.equal(layout.height, 64, `${width}: barre fine`);
+            assert.match(layout.blur, /blur/, `${width}: effet verre conservé`);
+            assert.equal(layout.logoHeight, mobile ? 56 : 76, `${width}: taille de l’arbre conservée`);
+            assert.ok(layout.logoBottom > layout.bottom, `${width}: l’arbre dépasse de la barre`);
+            assert.equal(layout.overflow, false, `${width}: pas de débordement horizontal`);
+            assert.equal(layout.controls.length, mobile ? 2 : 5);
+            assert.deepEqual(layout.controls.filter(c => c.top < layout.top || c.bottom > layout.bottom), [], `${width}: menu et panier dans la barre`);
+            await wait(400);
+            await page.screenshot({ path: path.join(output, `accueil-header-${width}x${page.viewportSize().height}-${light ? 'clair' : 'photo'}.png`) });
+          };
+          await checkBar(false);
+          await checkBar(true);
+          await page.setViewportSize({ width, height });
+          await page.locator('header .cart-btn').press('Enter');
+          assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'false');
+          await page.keyboard.press('Escape');
+          assert.equal(await page.locator('header .cart-btn').evaluate(el => el === document.activeElement), true, `${width}: Échap rend le focus au panier`);
+          if (mobile) {
+            await page.locator('header .menu-toggle').tap();
+            assert.equal(await page.locator('header .menu-toggle').getAttribute('aria-expanded'), 'true');
+            await page.screenshot({ path: path.join(output, `accueil-header-${width}x${height}-menu.png`) });
+            await page.locator('header nav a[href="/e/boutique/"]').tap();
+            await page.waitForURL(`${ORIGIN}/e/boutique/`);
+          }
+          assert.deepEqual(errors, []);
+          checks.push(`${width}: barre 64 px sur photo et pied clair, arbre apparent, navigation et panier utilisables`);
+        } finally { await context.close(); }
+      }
+    });
+
     /* ---------- Header liquid glass au scroll (brief 16) : axe AA clair + sombre ---------- */
     await run('header-glass', async checks => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });

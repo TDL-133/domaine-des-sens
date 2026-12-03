@@ -113,7 +113,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .glass{background:var(--glass-bg);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));border:1px solid var(--glass-line);box-shadow:var(--glass-highlight),var(--glass-lowlight),var(--glass-shadow)}
 .m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
 .m>.i{display:inline-block;will-change:transform}
-.corners{position:fixed;inset:0 0 auto;z-index:var(--z-corners);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;height:64px;padding:0 32px;color:var(--bone);mix-blend-mode:normal;background:transparent;text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none;overflow:visible;transition:opacity var(--duration-fade) var(--ease),background-color .3s,color .3s}
+/* La ligne reste dans la barre ; seul l’arbre peut dépasser sans la repousser. */
+.corners{position:fixed;inset:0 0 auto;z-index:var(--z-corners);display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:minmax(0,1fr);align-items:center;gap:28px;height:64px;padding:0 32px;color:var(--bone);mix-blend-mode:normal;background:transparent;text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none;overflow:visible;transition:opacity var(--duration-fade) var(--ease),background-color .3s,color .3s}
 .header-solid .corners{background:rgba(12,11,9,.45);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid rgba(239,233,221,.16);text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .header-solid.on-light .corners{background:rgba(244,239,230,.82);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line);color:var(--ink);text-shadow:none}
 .corners>*{pointer-events:auto}
