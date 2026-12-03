@@ -2,8 +2,8 @@
    snap natif de proximité sur ordinateur, arrêts mobiles, mouvement réduit sans snap ni flash, arbre de fin
    visible sans grand espace, galerie courte + lien /e/diaporama/ (photos locales, dimensions,
    clavier) ; Venir : H1 visible « Venir au domaine », section #ecrire-au-domaine après le hero,
-   adresse + « Copier l'adresse », aucun formulaire, lisible sans JS ; lien E-mail des pieds vers
-   /e/venir/#ecrire-au-domaine (accueil et galerie compris) ; premier paint Boutique sans flash
+   adresse + « Copier l'adresse », lisible sans JS ; lien E-mail des pieds vers le formulaire
+   /e/contact/ (sans envoi) ; premier paint Boutique sans flash
    (filmstrip mesurable, vendor retardé/bloqué). Header/caddie, parcours panier e-mail (mailto
    intercepté, rien envoyé), axe, mobile 320/390, sans JS et animation conservés.
    Le test lance TOUJOURS son propre serveur statique sur 127.0.0.1:4194 (jamais 4173).
@@ -167,7 +167,7 @@ async function frameStats(analyzer, buffer) {
         assert.deepEqual(svh, [true, true], 'sections #huile/#domaine à 100svh');
         assert.ok(await page.locator('#contact').evaluate(el => (parseFloat(getComputedStyle(el).minHeight) || 0) < innerHeight), 'pas de hauteur forcée pour le contact');
         assert.equal(await page.locator('#contact').getByRole('link', { name: /^Découvrir (?:l['’]huile|la ville)$/i }).count(), 0, 'pas de liens de découverte dans #contact');
-        assert.equal(await page.locator('#contact .come-row a[href="/e/venir/#ecrire-au-domaine"]').count(), 1, 'lien vers l’e-mail');
+        assert.equal(await page.locator('#contact .come-row a[href="/e/contact/"]').count(), 1, 'lien vers Contact');
         assert.equal(await page.locator('#contact a[href^="https://maps.google.com/"]').count() >= 1, true, 'itinéraire en bas de landing');
         assert.match(await page.locator('#contact').textContent(), /433 chemin de Tourredon/, 'adresse en bas de landing');
         checks.push('sections 100svh, coordonnées en bas de landing sans liens de découverte');
@@ -369,7 +369,7 @@ async function frameStats(analyzer, buffer) {
           const at = (sel, top) => page.waitForFunction(([selector, y]) => Math.abs(document.querySelector(selector).getBoundingClientRect().top - y) < 4, [sel, top]);
           for (const { url, start, selectors, top } of [
             { url: base, start: '#accueil', selectors: ['#huile', '#domaine', '#galerie', '#contact'], top: 64 },
-            { url: `${ORIGIN}/e/cultures/`, start: '.culture-start', selectors: ['#olive', '#vigne', '#amande'], top: 128 }
+            { url: `${ORIGIN}/e/cultures/`, start: '.culture-start', selectors: ['#olive', '#vigne', '#amande'], top: 64 }
           ]) {
             await page.goto(url);
             assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'y mandatory');
@@ -633,10 +633,8 @@ async function frameStats(analyzer, buffer) {
         assert.match(await section.textContent(), /contact@ledomainedessens\.fr/);
         checks.push('H1 visible Venir au domaine, section #ecrire-au-domaine après le hero, adresse, aucun formulaire');
 
-        /* visible via lien ancré : le clic amène la section à l'écran */
-        const anchor = page.locator('a[href="#ecrire-au-domaine"], a[href="/e/venir/#ecrire-au-domaine"]').first();
-        assert.equal(await anchor.count(), 1, 'lien ancré vers #ecrire-au-domaine');
-        await anchor.click();
+        /* Le lien direct existant vers la section d’adresse reste valable. */
+        await page.goto(`${ORIGIN}/e/venir/#ecrire-au-domaine`);
         await wait(900);
         const inView = await section.evaluate(el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > 0; });
         assert.equal(inView, true, 'le lien ancré amène la section écrire à l’écran');
@@ -729,26 +727,37 @@ async function frameStats(analyzer, buffer) {
       } finally { await context.close(); }
     });
 
-    /* ---------- Pieds de page (GO Julien) : E-mail → section écrire de Venir, accueil et galerie compris ---------- */
+    /* ---------- Pieds de page : E-mail ouvre Contact, accueil et galerie compris ---------- */
     await run('footers-ecrire', async checks => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
       try {
-        for (const slug of ['', 'boutique/', 'venir/', 'domaine/', 'cultures/', 'mentions-legales/', 'diaporama/']) {
+        for (const slug of ['', 'boutique/', 'venir/', 'domaine/', 'cultures/', 'mentions-legales/', 'diaporama/', 'contact/']) {
           const url = `${ORIGIN}/e/${slug}`;
           const { page, errors } = await openPage(context, url);
           assert.deepEqual(errors, [], `${url}: page joignable (zéro 404)`);
           const mail = page.locator('footer a').filter({ hasText: /^E-mail$/ }).first();
           assert.equal(await mail.count(), 1, `${url}: lien E-mail au pied`);
-          assert.equal(await mail.getAttribute('href'), '/e/venir/#ecrire-au-domaine', `${url}: E-mail pointe vers la section écrire de Venir`);
+          assert.equal(await mail.getAttribute('href'), '/e/contact/', `${url}: E-mail pointe vers Contact`);
           if (slug === '') {
             await mail.click();
-            await page.waitForURL(/\/e\/venir\/#ecrire-au-domaine$/, { timeout: 8000 });
-            await wait(900);
-            const inView = await page.locator('#ecrire-au-domaine').evaluate(el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > 0; });
-            assert.equal(inView, true, 'accueil → pied E-mail : la section écrire arrive à l’écran');
+            await page.waitForURL(`${ORIGIN}/e/contact/`);
+            assert.equal(await page.getByRole('heading', { name: 'Contact' }).count(), 1);
+            const form = page.locator('form');
+            for (const field of ['Nom', 'E-mail', 'Objet', 'Message']) await form.getByLabel(field, { exact: true }).fill('test@example.com');
+            assert.equal(await form.getByRole('button', { name: 'Envoyer' }).isDisabled(), true);
+            const requests = [];
+            page.on('request', req => requests.push(req.method()));
+            await form.getByLabel('Objet').press('Enter');
+            assert.equal(page.url(), `${ORIGIN}/e/contact/`);
+            assert.ok(!requests.includes('POST'), 'aucune soumission');
+            await page.addScriptTag({ content: axe.source });
+            await checkA11y(page, 'contact');
+            await page.locator('.corners').getByRole('link', { name: 'Panier' }).click();
+            await page.waitForURL(`${ORIGIN}/e/boutique/?panier=1`);
+            await page.waitForFunction(() => document.querySelector('#cart-drawer').getAttribute('aria-hidden') === 'false');
           }
           await page.close();
-          checks.push(`${url} : E-mail du pied → /e/venir/#ecrire-au-domaine`);
+          checks.push(`${url} : E-mail du pied → /e/contact/`);
         }
       } finally { await context.close(); }
     });
@@ -960,6 +969,30 @@ async function frameStats(analyzer, buffer) {
         assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
         checks.push('navigation réelle : bandeaux fins, premier arrêt à la molette, ancres sous le guide, pied et mouvement réduit');
       } finally { await context.close(); }
+    });
+
+    await run('bandeaux-interieurs', async checks => {
+      for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+        const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 500, hasTouch: width < 500, reducedMotion: 'reduce' });
+        try {
+          const page = await context.newPage();
+          for (const slug of ['domaine', 'cultures', 'boutique', 'venir', 'mentions-legales', 'diaporama', 'contact']) {
+            await page.goto(`${ORIGIN}/e/${slug}/`, { waitUntil: 'domcontentloaded' });
+            await page.evaluate(() => document.fonts.ready);
+            const layout = await page.locator('.corners').evaluate(bar => {
+              const { height, bottom } = bar.getBoundingClientRect();
+              const controls = [...bar.querySelectorAll('nav a,.cart-btn')].map(e => {
+                const r = e.getBoundingClientRect();
+                return r.height >= 44 && r.top >= 0 && r.bottom <= bottom && r.left >= 0 && r.right <= innerWidth && e.contains(document.elementFromPoint((r.left+r.right)/2, (r.top+r.bottom)/2));
+              });
+              return [height, controls, document.querySelector('h1').getBoundingClientRect().top >= bottom];
+            });
+            assert.deepEqual(layout, [64, [true, true, true, true, true], true], `${width}px / ${slug} : bandeau fin et titre dégagé`);
+            if (slug === 'contact' || slug === 'venir' || slug === 'boutique') await page.screenshot({ path: path.join(output, `fin-${slug}-${width}.png`) });
+          }
+          checks.push(`${width}px : sept pages intérieures, barre de 64 px et commandes accessibles`);
+        } finally { await context.close(); }
+      }
     });
 
     /* ---------- Header liquid glass au scroll (brief 16) : axe AA clair + sombre ---------- */

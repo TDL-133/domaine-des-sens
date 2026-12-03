@@ -1,0 +1,17 @@
+/* Bandeau commun des pages intérieures E-v2 ; garde la palette de chaque page. */
+html{scroll-padding-top:64px}
+.corners{height:64px;padding:0 32px;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:minmax(0,1fr);align-items:center;gap:12px}
+.corners .brand{margin:0;padding:0;align-self:center;justify-self:start}
+.corners .brand-tree{height:48px;width:auto}
+.corners .main-nav{display:flex;order:0;width:auto;align-items:center;justify-content:center;overflow:visible}
+.corners .main-nav a,.corners .cart-btn{display:inline-flex;align-items:center;min-height:44px;padding:0;white-space:nowrap}
+.corners .cart-btn{justify-self:end}
+.corners .cart-lbl{display:inline}
+@media (max-width:900px){
+  .corners{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px;gap:8px;padding:0 12px}
+  .corners .brand{position:absolute;top:44px;left:36px;margin:0}
+  .corners .brand-tree{height:56px}
+  .corners .main-nav{grid-column:1;grid-row:1;justify-content:space-evenly;justify-self:stretch;gap:2px;font-size:clamp(14px,4vw,19px)}
+  .corners .main-nav a{min-width:44px;justify-content:center;padding:0 2px}
+  .corners .cart-btn{grid-column:2;grid-row:1;font-size:clamp(16px,4.4vw,21px)}
+}

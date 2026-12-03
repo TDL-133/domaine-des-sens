@@ -2,7 +2,7 @@
    accueil en scroll-snap natif de proximité (coupé en mouvement réduit), galerie courte avec
    lien /e/diaporama/ puis photos locales dimensionnées, arbre de fin visible sans grand espace ;
    Venir : H1 visible « Venir au domaine », section #ecrire-au-domaine après le hero, adresse +
-   « Copier l'adresse », aucun formulaire ; lien E-mail des pieds vers /e/venir/#ecrire-au-domaine.
+   « Copier l'adresse », aucun formulaire sur Venir ; lien E-mail des pieds vers /e/contact/.
    Chaque page de la SPEC : head, nav, h1 unique, assets locaux, alt, tiroir panier accessible.
    Les pages de Kimi (index, domaine, cultures, mentions, diaporama) et les assets de DeepSeek
    (vendor, fonts, img, favicon) sont vérifiés ici mais ne sont PAS du ressort de Qwen : un échec
@@ -93,9 +93,9 @@ for (const { rel, url, active, lane } of PAGES) {
     assert.ok(footer, 'pas de <footer>');
     assert.match(footer[0], /433 chemin de Tourredon/i);
     assert.match(footer[0], /13810 Eygalières/);
-    assert.match(footer[0], /href="\/e\/venir\/#ecrire-au-domaine"[^>]*>\s*contact@ledomainedessens\.fr\s*<\/a>/);
+    assert.match(footer[0], /href="\/e\/contact\/"[^>]*>\s*contact@ledomainedessens\.fr\s*<\/a>/);
     assert.match(footer[0], /href="\/e\/mentions-legales\/"/);
-    assert.match(footer[0], /<a[^>]*href="\/e\/venir\/#ecrire-au-domaine"[^>]*>\s*E-mail\s*<\/a>/, 'lien E-mail du pied vers la section écrire de Venir');
+    assert.match(footer[0], /<a[^>]*href="\/e\/contact\/"[^>]*>\s*E-mail\s*<\/a>/, 'lien E-mail du pied vers Contact');
   });
 
   test(`${url} — tiroir panier dialog accessible et initialement inerte [${lane}]`, () => {
@@ -347,13 +347,8 @@ test('5 pages — entrée progressive uniforme (voile + is-entering) et header l
     assert.match(html, /\.is-entering\{transition:none!important\}/, `${rel}: is-entering`);
     assert.match(html, /duration: \.7/, `${rel}: voile ~700 ms`);
     assert.match(html, /\.corners\.scrolled\{background:rgba\([^)]+\);-webkit-backdrop-filter:blur\(18px\)/, `${rel}: header glass au scroll`);
-    if (['domaine/index.html', 'cultures/index.html'].includes(rel)) {
-      assert.match(html, /\.corners\{height:64px\}/, `${rel}: bandeau desktop ne masquant pas le contenu`);
-      assert.match(html, /scroll-padding-top:64px/);
-    } else {
-      assert.match(html, /\.corners \.brand\{margin-top:72px;margin-left:40px\}/, `${rel}: arbre à 72 px du haut et du gauche`);
-      assert.match(html, /\.corners\{height:220px\}/, `${rel}: header 220 px (arbre centré)`);
-    }
+    assert.match(html, /href="\/e\/header\.css"/, `${rel}: bandeau fin commun`);
+    assert.doesNotMatch(html, /\.corners\{height:220px\}/, `${rel}: ancien bandeau retiré`);
   }
 });
 
@@ -384,7 +379,7 @@ test('venir — H1 visible « Venir au domaine », section #ecrire-au-domaine ap
   const section = html.indexOf('id="ecrire-au-domaine"');
   assert.ok(section > 0, 'section #ecrire-au-domaine présente');
   assert.ok(section > html.indexOf('<section'), 'la section écrire suit le hero');
-  assert.match(html, /href="(?:\/e\/venir\/)?#ecrire-au-domaine"/, 'lien ancré vers la section écrire');
+  assert.match(html, /href="\/e\/contact\/"/, 'lien vers le formulaire Contact');
 });
 
 test('accueil — intro 3 temps, #contact compact avec arbre sans liens de découverte', () => {
@@ -428,5 +423,17 @@ test('diaporama (Kimi) — galerie complète : photos locales avec alt, pied E-m
   }
   const footer = html.match(/<footer[\s\S]*?<\/footer>/);
   assert.ok(footer, 'pas de <footer>');
-  assert.match(footer[0], /<a[^>]*href="\/e\/venir\/#ecrire-au-domaine"[^>]*>\s*E-mail\s*<\/a>/, 'lien E-mail du pied vers la section écrire');
+  assert.match(footer[0], /<a[^>]*href="\/e\/contact\/"[^>]*>\s*E-mail\s*<\/a>/, 'lien E-mail du pied vers Contact');
+});
+
+test('contact — formulaire visible avec les quatre champs et sans soumission active', () => {
+  const html = read('contact/index.html');
+  assert.match(html, /href="\/e\/header\.css"/);
+  assert.match(html, /<h1>Contact<\/h1>/);
+  const form = html.match(/<form\b[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form, 'formulaire présent');
+  for (const id of ['nom', 'email', 'objet', 'message']) assert.match(form, new RegExp(`<label for="${id}">`));
+  assert.match(form, /<button[^>]*type="submit"[^>]*disabled[^>]*>Envoyer/);
+  assert.doesNotMatch(form, /\b(?:action|name)=/);
+  assert.match(html, /L’envoi en ligne n’est pas encore activé/);
 });

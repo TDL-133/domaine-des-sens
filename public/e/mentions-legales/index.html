@@ -186,23 +186,15 @@ main{padding-top:96px}
 .main-nav a{font-weight:500}
 .corners.scrolled{background:rgba(244,239,230,.6);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line);color:var(--ink)}
 @media (max-width:900px){.corners .brand{margin-top:15px;margin-left:8px}}
-/* ===== Brief 16 retouche Julien : arbre à 72 px du haut et du gauche (égal), centré verticalement ===== */
-.corners{height:220px}
-.corners .brand{margin-top:72px;margin-left:40px}
-main{padding-top:220px}
-@media (max-width:900px){
-  .corners{height:128px}
-  .corners .brand{margin-top:36px;margin-left:20px}
-  .brand-tree{height:56px}
-  .main-nav{font-size:11px}
-  main{padding-top:128px}
-}
+main{padding-top:64px}
+@media (max-width:900px){main{padding-top:92px}}
 /* ===== Retouche typo Julien : liens header en Cormorant Garamond (serif), 400/500 ===== */
 .main-nav{font-family:var(--serif);font-size:21px}
 .main-nav a{font-weight:500}
 .cart-btn{font-family:var(--serif);font-size:18px;font-weight:500}
 @media (max-width:900px){.main-nav{font-size:13px}.cart-btn{font-size:13px}}
 </style>
+<link rel="stylesheet" href="/e/header.css">
 <script>
 /* Entrée sans flash (GO Julien) : le voile d'entrée couvre la page dès le premier paint,
    uniquement si le mouvement est permis. Posé ici dans le head, avant tout rendu du body
@@ -248,12 +240,12 @@ main{padding-top:220px}
       <a class="brand u-line" href="/e/">Le Domaine des Sens</a>
       <address>433 chemin de Tourredon<br>13810 Eygalières</address>
     </div>
-    <a class="u-line" href="/e/venir/#ecrire-au-domaine">contact@ledomainedessens.fr</a>
+    <a class="u-line" href="/e/contact/">contact@ledomainedessens.fr</a>
   </div>
   <nav class="foot-cols" aria-label="Plan du site">
     <div><p class="lbl">Découvrir</p><ul><li><a class="u-line" href="/e/domaine/">Domaine</a></li><li><a class="u-line" href="/e/cultures/">Cultures</a></li><li><a class="u-line" href="/e/venir/">Venir</a></li></ul></div>
     <div><p class="lbl">Boutique</p><ul><li><a class="u-line" href="/e/boutique/">Boutique</a></li><li><button class="u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier</button></li></ul></div>
-    <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="/e/venir/#ecrire-au-domaine">E-mail</a></li></ul></div>
+    <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="/e/contact/">E-mail</a></li></ul></div>
   </nav>
   <p class="copy">© 2026 Le Domaine des Sens</p>
 </footer>

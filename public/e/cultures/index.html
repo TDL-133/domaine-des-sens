@@ -196,21 +196,8 @@ main{padding-top:0}
 .main-nav a{font-weight:500}
 .corners.scrolled{background:rgba(12,11,9,.55);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line-d);color:var(--bone)}
 @media (max-width:900px){.corners .brand{margin-top:15px;margin-left:8px}}
-/* Barre fine et même repère pour les ancres de la page. */
-html{scroll-padding-top:64px}
-.corners{height:64px}
-.corners .brand{margin:0;align-self:center}
-.corners .brand-tree{height:48px}
 .page-intro{padding-top:112px}
 .culture{scroll-margin-top:0}
-@media (max-width:900px){
-  html{scroll-padding-top:128px}
-  .corners{height:128px}
-  .corners .brand{margin-top:36px;margin-left:20px;align-self:flex-start}
-  .corners .brand-tree{height:56px}
-  .main-nav{font-size:11px}
-  .page-intro{padding-top:148px}
-}
 /* ===== Retouche typo Julien : liens header en Cormorant Garamond (serif), 400/500 ===== */
 .main-nav{font-family:var(--serif);font-size:21px}
 .main-nav a{font-weight:500}
@@ -224,13 +211,13 @@ html{scroll-padding-top:64px}
   .culture{min-height:calc(100svh - 64px)}
 }
 @media (max-width:900px) and (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
-  .culture{min-height:calc(100svh - 128px)}
   .culture.is-arriving .culture-art img{animation:art-arrival .62s cubic-bezier(.16,1,.3,1) both}
   .culture.is-arriving .culture-copy{animation:copy-arrival .5s .08s cubic-bezier(.16,1,.3,1) both}
 }
 @keyframes art-arrival{from{opacity:.55;transform:scale(.965)}to{opacity:1;transform:none}}
 @keyframes copy-arrival{from{opacity:.75;transform:translateY(12px)}to{opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="/e/header.css">
 <script>
 /* Entrée sans flash (GO Julien) : le voile d'entrée couvre la page dès le premier paint,
    uniquement si le mouvement est permis. Posé ici dans le head, avant tout rendu du body
@@ -283,12 +270,12 @@ html{scroll-padding-top:64px}
       <a class="brand u-line" href="/e/">Le Domaine des Sens</a>
       <address>433 chemin de Tourredon<br>13810 Eygalières</address>
     </div>
-    <a class="u-line" href="/e/venir/#ecrire-au-domaine">contact@ledomainedessens.fr</a>
+    <a class="u-line" href="/e/contact/">contact@ledomainedessens.fr</a>
   </div>
   <nav class="foot-cols" aria-label="Plan du site">
     <div><p class="lbl">Découvrir</p><ul><li><a class="u-line" href="/e/domaine/">Domaine</a></li><li><a class="u-line" href="/e/cultures/">Cultures</a></li><li><a class="u-line" href="/e/venir/">Venir</a></li></ul></div>
     <div><p class="lbl">Boutique</p><ul><li><a class="u-line" href="/e/boutique/">Boutique</a></li><li><button class="u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier</button></li></ul></div>
-    <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="/e/venir/#ecrire-au-domaine">E-mail</a></li></ul></div>
+    <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="/e/contact/">E-mail</a></li></ul></div>
   </nav>
   <p class="copy">© 2026 Le Domaine des Sens</p>
 </footer>
@@ -343,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
           entry.target.classList.add('is-arriving');
           arrivals.unobserve(entry.target);
         });
-      }, { rootMargin: '-128px 0px -18% 0px', threshold: .22 });
+      }, { rootMargin: '-64px 0px -18% 0px', threshold: .22 });
       $$('.culture').forEach(section => arrivals.observe(section));
     }
     return;

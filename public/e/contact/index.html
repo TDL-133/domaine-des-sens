@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · Le Domaine des Sens</title>
+<meta name="description" content="Écrire au Domaine des Sens à Eygalières, pour une visite ou une question.">
+<link rel="icon" href="/e/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Cormorant Garamond";src:url("/e/fonts/cormorant-garamond-latin.woff2") format("woff2");font-style:normal;font-weight:300 700;font-display:swap}
+@font-face{font-family:Manrope;src:url("/e/fonts/manrope-latin.woff2") format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
+:root{--paper:#f4efe6;--ink:#221f17;--muted:#595347;--line:#b8ae9d;--serif:"Cormorant Garamond",Georgia,serif;--sans:Manrope,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans)}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.corners{position:fixed;inset:0 0 auto;z-index:5;background:rgba(244,239,230,.93);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.corners .brand{display:inline-flex;align-items:center}
+.brand-tree{display:block}
+.main-nav,.cart-btn{font:500 21px/1 var(--serif)}
+.main-nav{gap:24px}
+.corners a{text-decoration:none}
+.corners a:hover,.corners a:focus-visible{text-decoration:underline}
+.skip-link{position:fixed;top:8px;left:8px;z-index:6;padding:8px;background:var(--paper);transform:translateY(-150%)}
+.skip-link:focus{transform:none}
+main{max-width:980px;margin:0 auto;padding:112px 24px 80px}
+h1{font:500 clamp(42px,8vw,72px)/1 var(--serif);margin:0 0 12px}
+.intro{color:var(--muted);max-width:50ch;margin:0 0 28px}
+form{max-width:660px;display:grid;gap:14px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:grid;gap:5px}
+label{font-weight:600;font-size:14px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:2px;padding:10px 12px;min-height:44px;background:#fffcf6;color:var(--ink);font:inherit}
+textarea{min-height:120px;resize:vertical}
+form p{margin:0;color:var(--muted);font-size:14px}
+form button{justify-self:start;min-height:44px;padding:0 24px;border:1px solid var(--line);border-radius:2px;background:#e8e1d4;color:var(--muted);font:600 14px var(--sans)}
+.direct{margin:24px 0 0;overflow-wrap:anywhere}
+.foot{border-top:1px solid var(--line);padding:32px max(24px,calc((100vw - 932px)/2));display:flex;flex-wrap:wrap;gap:12px 24px;font-size:14px;color:var(--muted)}
+.foot address{font-style:normal}
+@media (max-width:560px){.fields{gap:10px}.field input{min-width:0}}
+</style>
+<link rel="stylesheet" href="/e/header.css">
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="corners">
+  <a class="brand" href="/e/" aria-label="Le Domaine des Sens"><img class="brand-tree" src="/e/img/arbre.svg" alt="" aria-hidden="true"></a>
+  <nav class="main-nav" aria-label="Navigation principale">
+    <a href="/e/domaine/">Domaine</a><a href="/e/cultures/">Cultures</a><a href="/e/boutique/">Boutique</a><a href="/e/venir/">Venir</a>
+  </nav>
+  <a class="cart-btn" href="/e/boutique/?panier=1">Panier</a>
+</header>
+<main id="contenu">
+  <h1>Contact</h1>
+  <p class="intro">Une question ou une visite à organiser ? Écrivez au Domaine des Sens.</p>
+  <form method="post" aria-label="Écrire au domaine" aria-describedby="contact-statut">
+    <div class="fields">
+      <div class="field"><label for="nom">Nom</label><input id="nom" autocomplete="name" required></div>
+      <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+    </div>
+    <div class="field"><label for="objet">Objet</label><input id="objet"></div>
+    <div class="field"><label for="message">Message</label><textarea id="message" required></textarea></div>
+    <p id="contact-statut">L’envoi en ligne n’est pas encore activé.</p>
+    <button type="submit" disabled>Envoyer</button>
+  </form>
+  <p class="direct">Écrivez-nous directement : <a href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a>.</p>
+</main>
+<footer class="foot">
+  <address>433 chemin de Tourredon · 13810 Eygalières</address>
+  <a href="/e/mentions-legales/">Mentions légales</a>
+  <a href="/e/contact/" aria-current="page">E-mail</a>
+</footer>
+</body>
+</html>
