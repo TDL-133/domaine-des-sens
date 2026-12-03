@@ -97,7 +97,7 @@
 }
 /* Fin des tokens */
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
 body{background:var(--black);color:var(--bone);font:400 var(--text-body)/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 body.cart-open{overflow:hidden}
 img{display:block;max-width:100%}
@@ -113,7 +113,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .glass{background:var(--glass-bg);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));border:1px solid var(--glass-line);box-shadow:var(--glass-highlight),var(--glass-lowlight),var(--glass-shadow)}
 .m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
 .m>.i{display:inline-block;will-change:transform}
-.corners{position:fixed;inset:0 0 auto;z-index:var(--z-corners);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;height:64px;padding:0 32px;color:var(--bone);mix-blend-mode:normal;background:transparent;text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none;transition:opacity var(--duration-fade) var(--ease),background-color .3s,color .3s}
+.corners{position:fixed;inset:0 0 auto;z-index:var(--z-corners);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;height:88px;padding:0 32px;color:var(--bone);mix-blend-mode:normal;background:transparent;text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none;transition:opacity var(--duration-fade) var(--ease),background-color .3s,color .3s}
 .header-solid .corners{background:var(--black);text-shadow:none}
 .header-solid.on-light .corners{background:var(--paper);color:var(--ink);text-shadow:none}
 .corners>*{pointer-events:auto}
@@ -266,11 +266,11 @@ body.flat{overflow:auto}
 .flat .s-hist>.kick,.flat .s-hist>.scene-link,.flat .s-cult>.kick,.flat .s-cult>.scene-link,.flat .counter{display:none}
 @media (max-width:1100px){.corners{gap:18px}.site-nav{gap:16px}.brand{font-size:18px}}
 @media (max-width:900px){
-  .corners{grid-template-columns:auto 1fr auto;gap:12px;height:64px;padding:0 16px}
+  .corners{grid-template-columns:auto 1fr auto;gap:12px;height:72px;padding:0 16px}
   .brand{font-size:18px}.brand-full{display:none}.brand-short{display:inline}
   .menu-toggle{display:inline-flex;align-items:center;justify-content:center;grid-column:2;grid-row:1;justify-self:end}
   .cart-btn{grid-column:3;grid-row:1}
-  .site-nav{position:fixed;top:64px;left:0;right:0;display:none;grid-template-columns:repeat(2,1fr);gap:0;padding:12px 16px 20px;background:var(--black);color:var(--bone);font-size:13px;box-shadow:var(--glass-shadow)}
+  .site-nav{position:fixed;top:72px;left:0;right:0;display:none;grid-template-columns:repeat(2,1fr);gap:0;padding:12px 16px 20px;background:var(--black);color:var(--bone);font-size:13px;box-shadow:var(--glass-shadow)}
   .menu-open .site-nav{display:grid}.menu-open .corners{background:var(--black);text-shadow:none}
   .on-light .site-nav,.menu-open.on-light .corners{background:var(--paper);color:var(--ink)}
   .site-nav a{display:flex;align-items:center;min-height:44px;padding:0 12px}
@@ -307,12 +307,15 @@ body.flat{overflow:auto}
   .btn-glass{height:48px;margin-top:8px;padding:0 16px}.foot-logo{display:none}.foot{padding:16px 20px 20px;font-size:13px;gap:8px 16px}
 }
 /* Fil conducteur arbre — signe principal, séparations sobres. */
-.brand-tree{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px}
-.brand-tree .brand-mark{width:auto;height:38px;max-width:none;filter:brightness(0) invert(1)}
+.brand-tree{display:inline-flex;align-items:center;justify-content:center;width:80px;height:88px}
+.brand-tree .brand-mark{width:auto;height:76px;max-width:none;filter:brightness(0) invert(1)}
 .on-light .brand-tree .brand-mark{filter:none}
 .tree-divider{display:flex;align-items:center;justify-content:center;height:72px;padding:0 var(--gutter);background:var(--black);color:var(--bone)}
 .tree-divider img{width:auto;height:28px;opacity:1;filter:brightness(0) invert(1)}
-.end-tree{transform-origin:50% 100%}
+.end-divider{height:200px}
+.end-tree{width:150px;min-height:164px;color:var(--bone)}
+.end-tree img{width:100%;height:auto;opacity:1}
+.end-tree svg{display:block;width:100%;height:auto}
 .foot-brand .foot-tree{width:auto;height:32px;margin-bottom:12px;opacity:.72}
 /* Flux naturel — quatre sections, sans scène fixe ni interception du défilement. */
 .scene{position:relative;inset:auto;height:auto;min-height:0;visibility:visible;overflow:hidden}
@@ -322,7 +325,7 @@ body.flat{overflow:auto}
 .intro-on .home-content{opacity:0;pointer-events:none}
 .home-content h1{max-width:11ch;font-size:clamp(48px,7vw,96px);line-height:.98;letter-spacing:-.025em;text-wrap:balance}
 .home-subtitle{max-width:43ch;margin-top:24px;font-size:clamp(16px,1.5vw,20px);line-height:1.55;color:var(--bone)}
-.hero-cta{flex:none;margin-top:28px;background:rgba(12,11,9,.28)}
+.hero-cta{flex:none;margin-top:28px;background:rgba(12,11,9,.28);border:1px solid var(--line-d)}
 .s-home .home-place{position:static;margin-top:24px;font-size:13px;color:var(--bone);opacity:.85}
 .home-logo{z-index:3;pointer-events:none}
 .s-shop{background:var(--black)}
@@ -330,10 +333,6 @@ body.flat{overflow:auto}
 .stage{width:min(100%,var(--stage-max));justify-self:end}
 .panel{position:relative;z-index:1}
 .panel h2{font-size:clamp(36px,3.5vw,48px);text-wrap:balance}
-.shop-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px}
-.shop-links .more{margin:0}
-.oil-note{color:var(--d2);line-height:1.65;max-width:38ch}
-.shop-cta{margin-top:0}
 .s-gallery{position:relative;padding:0;background:var(--black)}
 .gallery-head{position:absolute;z-index:2;top:40px;left:var(--gutter);right:var(--gutter);text-align:center;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.75)}
 .gallery-head h2{font-size:clamp(40px,5vw,64px);letter-spacing:-.02em;text-wrap:balance}
@@ -349,11 +348,13 @@ body.flat{overflow:auto}
 .s-dom .facts div b{font-size:clamp(32px,4vw,48px);line-height:1.05}
 .s-dom .facts div span{display:block;margin-top:8px}
 .dom-links{display:flex;flex-wrap:wrap;gap:12px 28px}
-.dom-links .more{margin-top:24px}
+.dom-links .more{margin-top:24px;font-style:italic}
 .s-come{display:block;padding:112px 0 0;background:var(--black)}
 .contact-title{padding:0 var(--gutter);font-size:clamp(42px,6vw,80px);letter-spacing:-.02em;text-align:center;text-wrap:balance}
 .s-come .giant{margin-top:48px;font-size:clamp(56px,15vw,288px)}
 .s-come .come-row{padding:56px var(--gutter) 64px;margin-top:48px}
+.s-come .btn-glass{border:1px solid var(--line-d)}
+.hero-cta:hover,.s-come .btn-glass:hover{background:var(--bone);color:var(--ink)}
 .foot{display:grid;grid-template-columns:1fr;gap:32px;padding:64px var(--gutter) 48px;border-top:1px solid var(--line);background:var(--paper);color:var(--ink-2);font-size:13px}
 .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px 32px}
 .foot-brand .brand{font:500 20px/1.2 var(--serif);color:var(--ink)}
@@ -365,6 +366,9 @@ body.flat{overflow:auto}
 .foot a:hover,.foot button:hover{color:var(--ink)}
 .foot .copy{border-top:1px solid var(--line);padding-top:24px;font-size:13px}
 @media (max-width:900px){
+  html{scroll-padding-top:72px}
+  .brand-tree{width:60px;height:72px}
+  .brand-tree .brand-mark{height:56px}
   .home-content{padding:112px 24px 104px}
   .home-content h1{font-size:clamp(46px,12vw,72px)}
   .s-shop .wrap{grid-template-columns:1fr;gap:32px;padding:96px 20px 80px;align-content:normal}
@@ -397,7 +401,7 @@ body.flat{overflow:auto}
 <body class="intro-on">
 <a class="skip-link" href="#scenes">Aller au contenu</a>
 <header class="corners">
-  <a class="brand brand-tree" href="/e/" aria-current="page" aria-label="Le Domaine des Sens — accueil"><img class="brand-mark" src="/e/img/arbre.svg" alt="" width="35" height="38"></a>
+  <a class="brand brand-tree" href="/e/" aria-current="page" aria-label="Le Domaine des Sens — accueil"><img class="brand-mark" src="/e/img/arbre.svg" alt="" width="70" height="76"></a>
   <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
     <a class="u-line" href="/e/domaine/">Domaine</a>
     <a class="u-line" href="/e/cultures/">Cultures</a>
@@ -414,7 +418,7 @@ body.flat{overflow:auto}
     <div class="home-content">
       <h1 id="home-title">Huile d'olive du Domaine des Sens</h1>
       <p class="home-subtitle">Eygalières, au pied des Alpilles.</p>
-      <a class="hero-cta btn-glass glass" href="#huile">Découvrir l'huile</a>
+      <a class="hero-cta btn-glass" href="#huile">Découvrir l'huile</a>
     </div>
   </section>
   <div class="tree-divider" aria-hidden="true"><img src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
@@ -425,9 +429,7 @@ body.flat{overflow:auto}
         <div class="tilt" id="tilt"><img class="on" src="/e/img/trio.webp" alt="Les huiles du Domaine des Sens" loading="lazy"></div>
       </div>
       <div class="panel glass a">
-        <h2 class="sr-only" id="huile-title">L'olive et son huile</h2>
-        <p class="lead">AOP bio, pressée au moulin.</p>
-        <div class="shop-links"><a class="shop-cta btn-glass glass" href="/e/boutique/">Découvrir nos huiles</a></div>
+        <h2 id="huile-title">L'olive et son huile</h2>
       </div>
     </div>
   </section>
@@ -451,14 +453,14 @@ body.flat{overflow:auto}
       <figure class="gallery-item a"><img src="/e/img/vignes.webp" alt="Les vignes du domaine" loading="lazy"></figure>
     </div>
   </section>
-  <div class="tree-divider" aria-hidden="true"><img class="end-tree" src="/e/img/arbre.svg" alt="" width="26" height="28"></div>
+  <div class="tree-divider end-divider" aria-hidden="true"><div class="end-tree" id="endTree"><img src="/e/img/logo-dds.svg" alt="" width="150" height="164"></div></div>
   <section class="scene s-come" id="contact" aria-labelledby="contact-title">
     <h2 class="contact-title" id="contact-title">Contact et accès</h2>
     <a class="giant" id="giant" href="/e/venir/">Eygalières</a>
     <div class="come-row">
       <div class="a"><p class="lbl">Le domaine</p><address>433 chemin de Tourredon<br>13810 Eygalières</address></div>
       <div class="a"><p class="lbl">Écrire au domaine</p><a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a></div>
-      <div class="a"><p class="lbl">Venir</p><p class="n">Au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon.</p><a class="btn-glass glass" href="https://maps.google.com/?q=433+Chemin+de+Tourredon+13810+Eygalieres" target="_blank" rel="noopener">Itinéraire</a></div>
+      <div class="a"><p class="lbl">Venir</p><p class="n">Au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon.</p><a class="btn-glass" href="https://maps.google.com/?q=433+Chemin+de+Tourredon+13810+Eygalieres" target="_blank" rel="noopener">Itinéraire</a></div>
     </div>
     <footer class="foot">
       <div class="foot-top">
@@ -514,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateChrome() {
     chromeTick = false;
     const footer = $('.foot').getBoundingClientRect();
-    body.classList.toggle('on-light', footer.top <= 64 && footer.bottom > 64);
+    body.classList.toggle('on-light', footer.top <= header.offsetHeight && footer.bottom > header.offsetHeight);
     body.classList.toggle('header-solid', scrollY > 100);
   }
   const requestChrome = () => {
@@ -560,7 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.set(himg, { scale: 1 });
     gsap.set(homeLogo, { opacity: 0 });
     let introStarted = false;
-    const sequenceFallback = setTimeout(finishIntro, 6500);
+    const sequenceFallback = setTimeout(finishIntro, 9000);
     const openPhoto = () => {
       if (introDone) return;
       gsap.to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'power2.inOut', onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } });
@@ -581,20 +583,25 @@ document.addEventListener('DOMContentLoaded', () => {
       introStarted = true;
       gsap.set(homeLogo, { opacity: 1 });
       Promise.resolve().then(() => { L.hideAll(); return L.play({ speed: 1.2 }); })
-        .then(() => { if (!introDone) openPhoto(); }, () => { if (!introDone) openPhoto(); });
+        .then(() => { if (!introDone) setTimeout(openPhoto, 2500); }, () => { if (!introDone) openPhoto(); });
     });
   }
 
   if (!reduce && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
-    const revealItems = $$('.a,.sp'), endTree = $('.end-tree');
+    const revealItems = $$('.a,.sp'), endTree = $('#endTree');
     gsap.set(revealItems, { opacity: 0, y: 28 });
-    gsap.set(endTree, { opacity: 0, scale: .92 });
+    gsap.set(endTree, { opacity: 0 });
     ScrollTrigger.create({
       trigger: endTree,
       start: 'top 88%',
       once: true,
-      onEnter: () => gsap.to(endTree, { opacity: 1, scale: 1, duration: 1.2, ease: 'power2.out', clearProps: 'transform,opacity' })
+      onEnter: () => mountLogo(endTree).then(L => {
+        gsap.set(endTree, { opacity: 1 });
+        if (!L) return;
+        L.hideAll();
+        return L.play({ speed: 1.2 });
+      })
     });
     ScrollTrigger.batch(revealItems, {
       start: 'top 78%',
