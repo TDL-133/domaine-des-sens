@@ -119,12 +119,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:var(--leading-disp
 .header-solid.on-light .corners{background:rgba(244,239,230,.82);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line);color:var(--ink);text-shadow:none}
 .corners>*{pointer-events:auto}
 .brand{font:500 var(--text-brand)/1 var(--serif);white-space:nowrap}.brand-short{display:none}
-.menu-toggle,.cart-btn{font-family:var(--serif);font-size:21px;font-weight:500}
-.menu-toggle{display:none;min-height:44px;padding:0 12px}
 .site-nav{justify-self:center;display:flex;align-items:center;gap:24px;font-family:var(--serif);font-size:21px;font-weight:500}
 .site-nav a{padding:8px 0;white-space:nowrap}
 .site-nav a[aria-current="page"]::after{transform:scaleX(1)}
-.cart-btn{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:8px 0}
+.cart-btn{font-family:var(--serif);font-size:21px;font-weight:500;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:8px 0}
 .cart-btn b{font-weight:600;font-variant-numeric:tabular-nums;display:inline-block;transition:transform var(--duration-fast) var(--ease)}
 .cart-btn.bump b{transform:scale(1.7)}
 .u-line{position:relative}
@@ -260,14 +258,11 @@ body.flat{overflow:auto}
 .flat .s-hist>.scene-link,.flat .s-cult>.scene-link,.flat .counter{display:none}
 @media (max-width:1100px){.corners{gap:18px}.site-nav{gap:16px}.brand{font-size:18px}}
 @media (max-width:900px){
-  .corners{grid-template-columns:auto 1fr auto;gap:12px;height:64px;padding:0 16px}
+  .corners{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px;gap:8px;height:64px;padding:0 12px}
   .brand{font-size:18px}.brand-full{display:none}.brand-short{display:inline}
-  .menu-toggle{display:inline-flex;align-items:center;justify-content:center;grid-column:2;grid-row:1;justify-self:end}
-  .cart-btn{grid-column:3;grid-row:1}
-  .site-nav{position:fixed;top:64px;left:0;right:0;display:none;grid-template-columns:repeat(2,1fr);gap:0;padding:12px 16px 20px;background:var(--black);color:var(--bone);font-family:var(--serif);font-size:21px;font-weight:500;box-shadow:var(--glass-shadow)}
-  .menu-open .site-nav{display:grid}.menu-open .corners{background:var(--black);text-shadow:none}
-  .on-light .site-nav,.menu-open.on-light .corners{background:var(--paper);color:var(--ink)}
-  .site-nav a{display:flex;align-items:center;min-height:44px;padding:0 12px}
+  .site-nav{grid-column:1;grid-row:1;justify-self:stretch;justify-content:space-evenly;gap:2px;font-size:clamp(14px,4vw,19px)}
+  .site-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 2px}
+  .cart-btn{grid-column:2;grid-row:1;font-size:clamp(16px,4.4vw,21px)}
   .add{font-size:12px;padding:0 16px;white-space:nowrap;gap:12px}
   .home-place{display:none}.hint{bottom:24px}
   .s-dom .txt{left:24px;right:48px;top:auto;bottom:72px;transform:none}
@@ -368,7 +363,7 @@ body.flat{overflow:auto}
 }
 @media (max-width:900px){
   html{scroll-padding-top:64px}
-  .brand-tree{width:82.04px;height:56px;margin:36px 0 0 20px;padding-top:0}
+  .brand-tree{position:absolute;top:44px;left:36px;width:82.04px;height:56px;margin:0;padding-top:0}
   .brand-tree .brand-mark{height:56px}
   .home-content{padding:112px 24px 104px}
   .home-content h1{font-size:clamp(46px,12vw,72px)}
@@ -409,7 +404,6 @@ body.flat{overflow:auto}
     <a class="u-line" href="/e/boutique/">Boutique</a>
     <a class="u-line" href="/e/venir/">Venir</a>
   </nav>
-  <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
   <button class="cart-btn u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier <b id="count" aria-live="polite">0</b></button>
 </header>
 <main id="scenes">
@@ -528,13 +522,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   addEventListener('scroll', requestChrome, { passive: true });
   addEventListener('resize', requestChrome, { passive: true });
-
-  const closeMenu = () => { body.classList.remove('menu-open'); $('.menu-toggle').setAttribute('aria-expanded', 'false'); };
-  $('.menu-toggle').addEventListener('click', () => {
-    const open = body.classList.toggle('menu-open'); $('.menu-toggle').setAttribute('aria-expanded', String(open));
-  });
-  $('.site-nav').addEventListener('click', closeMenu);
-  addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
   const finishIntro = (reveal = false) => {
     if (introDone) return;

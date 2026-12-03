@@ -772,25 +772,25 @@ async function frameStats(analyzer, buffer) {
               window.scrollTo({ top: light ? document.scrollingElement.scrollHeight : 320, behavior: 'instant' });
             }, light);
             await page.waitForFunction(light => document.body.classList.contains('header-solid') && document.body.classList.contains('on-light') === light, light, { timeout: 5000 });
-            const layout = await page.evaluate(mobile => {
+            const layout = await page.evaluate(() => {
               const header = document.querySelector('header');
               const bar = header.getBoundingClientRect();
               const logo = header.querySelector('.brand-mark').getBoundingClientRect();
-              const selector = mobile ? '.menu-toggle, .cart-btn' : '.site-nav a, .cart-btn';
-              const controls = [...header.querySelectorAll(selector)].map(el => {
-                const { top, bottom } = el.getBoundingClientRect();
-                return { label: el.textContent.trim(), top, bottom };
+              const controls = [...header.querySelectorAll('.site-nav a, .cart-btn')].map(el => {
+                const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
+                const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+                return { label: el.textContent.trim(), top, bottom, width, height, clickable: el.contains(hit) };
               });
               return { top: bar.top, bottom: bar.bottom, height: bar.height, logoBottom: logo.bottom, logoHeight: logo.height,
                 controls, blur: getComputedStyle(header).backdropFilter, overflow: document.scrollingElement.scrollWidth > innerWidth + 1 };
-            }, mobile);
+            });
             assert.equal(layout.height, 64, `${width}: barre fine`);
             assert.match(layout.blur, /blur/, `${width}: effet verre conservé`);
             assert.equal(layout.logoHeight, mobile ? 56 : 76, `${width}: taille de l’arbre conservée`);
             assert.ok(layout.logoBottom > layout.bottom, `${width}: l’arbre dépasse de la barre`);
             assert.equal(layout.overflow, false, `${width}: pas de débordement horizontal`);
-            assert.equal(layout.controls.length, mobile ? 2 : 5);
-            assert.deepEqual(layout.controls.filter(c => c.top < layout.top || c.bottom > layout.bottom), [], `${width}: menu et panier dans la barre`);
+            assert.deepEqual(layout.controls.map(c => c.label), ['Domaine', 'Cultures', 'Boutique', 'Venir', 'Panier 0']);
+            assert.deepEqual(layout.controls.filter(c => c.width <= 0 || c.height <= 0 || !c.clickable || c.top < layout.top || c.bottom > layout.bottom), [], `${width}: liens du menu et panier visibles et accessibles dans la barre`);
             await wait(400);
             await page.screenshot({ path: path.join(output, `accueil-header-${width}x${page.viewportSize().height}-${light ? 'clair' : 'photo'}.png`) });
           };
@@ -802,13 +802,7 @@ async function frameStats(analyzer, buffer) {
           await page.keyboard.press('Escape');
           assert.equal(await page.locator('header .cart-btn').evaluate(el => el === document.activeElement), true, `${width}: Échap rend le focus au panier`);
           if (mobile) {
-            const type = await page.locator('header .menu-toggle, header .cart-btn').evaluateAll(els => els.map(el => {
-              const { fontFamily, fontSize, fontWeight, textTransform } = getComputedStyle(el);
-              return [fontFamily, fontSize, fontWeight, textTransform];
-            }));
-            assert.deepEqual(type[0], type[1], `${width}: Menu et Panier dans la même typo`);
-            await page.locator('header .menu-toggle').tap();
-            assert.equal(await page.locator('header .menu-toggle').getAttribute('aria-expanded'), 'true');
+            assert.equal(await page.locator('header').getByRole('button', { name: 'Menu', exact: true }).count(), 0);
             await page.screenshot({ path: path.join(output, `accueil-header-${width}x${height}-menu.png`) });
             await page.locator('header nav a[href="/e/boutique/"]').tap();
             await page.waitForURL(`${ORIGIN}/e/boutique/`);
