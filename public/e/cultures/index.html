@@ -181,7 +181,8 @@ main{padding-top:0}
   .foot-cols{grid-template-columns:1fr;gap:24px}
 }
 /* ===== Brief 14 : entrée lente + header Black + hover arbre ===== */
-.entry-veil{position:fixed;inset:0;background:var(--black);z-index:9998;pointer-events:none}
+.entry-veil{position:fixed;inset:0;background:var(--black);z-index:9998;pointer-events:none;display:none}
+.enter .entry-veil{display:block}
 .main-nav{font-size:20px}
 .main-nav a{font-weight:800}
 .brand-tree{transition:transform .3s var(--ease)}
@@ -212,8 +213,21 @@ main{padding-top:0}
 .cart-btn{font-family:var(--serif);font-size:18px;font-weight:500}
 @media (max-width:900px){.main-nav{font-size:13px}.cart-btn{font-size:13px}}
 </style>
+<script>
+/* Entrée sans flash (GO Julien) : le voile d'entrée couvre la page dès le premier paint,
+   uniquement si le mouvement est permis. Posé ici dans le head, avant tout rendu du body
+   (DOMContentLoaded serait trop tardif en chargement ralenti). Si l'animation ne prend pas le
+   relais (GSAP absent, erreur, réseau lent), le délai retire le voile : le contenu reste visible. */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var root = document.documentElement;
+  root.classList.add('enter');
+  setTimeout(function () { root.classList.remove('enter'); }, 2600);
+})();
+</script>
 </head>
 <body>
+<div class="entry-veil" aria-hidden="true"></div>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="corners on-dark">
   <a class="brand" href="/e/" aria-label="Le Domaine des Sens"><img class="brand-tree" src="/e/img/arbre.svg" alt="" aria-hidden="true"></a>
@@ -249,12 +263,12 @@ main{padding-top:0}
       <a class="brand u-line" href="/e/">Le Domaine des Sens</a>
       <address>433 chemin de Tourredon<br>13810 Eygalières</address>
     </div>
-    <a class="u-line" href="mailto:contact@ledomainedessens.fr">contact@ledomainedessens.fr</a>
+    <a class="u-line" href="/e/venir/#ecrire-au-domaine">contact@ledomainedessens.fr</a>
   </div>
   <nav class="foot-cols" aria-label="Plan du site">
     <div><p class="lbl">Découvrir</p><ul><li><a class="u-line" href="/e/domaine/">Domaine</a></li><li><a class="u-line" href="/e/cultures/">Cultures</a></li><li><a class="u-line" href="/e/venir/">Venir</a></li></ul></div>
     <div><p class="lbl">Boutique</p><ul><li><a class="u-line" href="/e/boutique/">Boutique</a></li><li><button class="u-line" type="button" data-open-cart aria-controls="cart-drawer" aria-expanded="false">Panier</button></li></ul></div>
-    <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="mailto:contact@ledomainedessens.fr">E-mail</a></li></ul></div>
+    <div><p class="lbl">Informations</p><ul><li><a class="u-line" href="/e/mentions-legales/">Mentions légales</a></li><li><a class="u-line" href="/e/venir/#ecrire-au-domaine">E-mail</a></li></ul></div>
   </nav>
   <p class="copy">© 2026 Le Domaine des Sens</p>
 </footer>
@@ -300,25 +314,39 @@ document.addEventListener('DOMContentLoaded', () => {
   const orderLink = $('#order-link');
   $('#checkout').addEventListener('click', () => { if (!C) return; orderLink.href = C.orderEmail(cart, { gift: $('#gift').checked, giftMessage: $('#gift-message').value }); orderLink.click(); clearTimeout(toastTimer); toast.hidden = false; toast.classList.add('on'); scheduleToast(); });
   render();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !window.ScrollTrigger) return;
-  document.documentElement.classList.add('mo');
-  gsap.registerPlugin(ScrollTrigger);
-  /* Entrée progressive uniforme (brief 16) : voile → titre → textes stagger ; gravures au scroll (masque) */
-  const veil = document.createElement('div'); veil.className = 'entry-veil'; document.body.appendChild(veil);
+  /* Entrée sans flash : voile posé avant le premier paint (script du head), réutilisé ici.
+     Garde-fou : s'il a déjà été levé (chargement trop lent), ou mouvement réduit/indisponible,
+     on ne rejoue pas l'entrée et le contenu reste visible. */
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !window.ScrollTrigger || !document.documentElement.classList.contains('enter')) {
+    document.documentElement.classList.remove('enter');
+    const v = $('.entry-veil'); if (v) v.remove();
+    return;
+  }
+  const veil = $('.entry-veil');
   const title = $('.page-intro');
   const content = $$('.culture-copy, .prolongement .rv');
   const seq = [title, ...content];
-  seq.forEach(el => el.classList.add('is-entering'));
-  gsap.set(title, { opacity: 0, y: 24 }); gsap.set(content, { opacity: 0, y: 28 });
-  const revealInner = () => title.querySelectorAll('.rv,.rv-img').forEach(e => e.classList.add('in'));
-  const done = () => { seq.forEach(el => { el.classList.remove('is-entering'); el.classList.add('in'); }); gsap.set(seq, { clearProps: 'opacity,transform' }); revealInner(); };
-  gsap.timeline()
-    .to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() })
-    .to(title, { opacity: 1, y: 0, duration: 1, ease: 'power2.out', onStart: revealInner }, '-=.25')
-    .to(content, { opacity: 1, y: 0, duration: 1.5, stagger: .15, ease: 'power2.out', onComplete: done }, '-=.5');
-  /* gravures : révélation au masque clip-path au scroll (1,8 s) */
-  const covered = new Set(seq);
-  $$('.rv, .rv-img').filter(el => !covered.has(el) && !title.contains(el)).forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') }));
+  try {
+    document.documentElement.classList.add('mo');
+    gsap.registerPlugin(ScrollTrigger);
+    /* Entrée progressive uniforme (brief 16) : voile → titre → textes stagger ; gravures au scroll (masque) */
+    seq.forEach(el => el.classList.add('is-entering'));
+    gsap.set(title, { opacity: 0, y: 24 }); gsap.set(content, { opacity: 0, y: 28 });
+    const revealInner = () => title.querySelectorAll('.rv,.rv-img').forEach(e => e.classList.add('in'));
+    const done = () => { seq.forEach(el => { el.classList.remove('is-entering'); el.classList.add('in'); }); gsap.set(seq, { clearProps: 'opacity,transform' }); revealInner(); };
+    gsap.timeline()
+      .to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() })
+      .to(title, { opacity: 1, y: 0, duration: 1, ease: 'power2.out', onStart: revealInner }, '-=.25')
+      .to(content, { opacity: 1, y: 0, duration: 1.5, stagger: .15, ease: 'power2.out', onComplete: done }, '-=.5');
+    /* gravures : révélation au masque clip-path au scroll (1,8 s) */
+    const covered = new Set(seq);
+    $$('.rv, .rv-img').filter(el => !covered.has(el) && !title.contains(el)).forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') }));
+  } catch {
+    /* Échec GSAP : on lève tout, le contenu reste visible (jamais caché). */
+    document.documentElement.classList.remove('mo', 'enter');
+    veil.remove();
+    seq.forEach(el => { el.classList.remove('is-entering'); el.classList.add('in'); el.style.opacity = ''; el.style.transform = ''; });
+  }
 });
 </script>
 </body>
