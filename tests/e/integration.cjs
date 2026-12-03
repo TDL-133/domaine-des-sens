@@ -414,18 +414,31 @@ async function frameStats(analyzer, buffer) {
           const viewer = page.locator('#viewer[open]');
           await viewer.waitFor();
           assert.equal(await viewer.getByText('1 / 11', { exact: true }).count(), 1);
-          const stage = await viewer.locator('.v-stage').boundingBox();
+          const track = viewer.locator('#v-track');
+          const stage = await track.boundingBox();
           const y = stage.y + stage.height / 2;
-          await swipe(touch, width * .8, y, width * .2, y);
-          assert.equal(await viewer.getByText('2 / 11', { exact: true }).count(), 1);
-          await swipe(touch, width * .2, y, width * .8, y);
-          assert.equal(await viewer.getByText('1 / 11', { exact: true }).count(), 1);
+          const move = (type, x) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+          await move('touchStart', width * .86);
+          for (const x of [.74, .62, .5, .38, .26, .14]) { await move('touchMove', width * x); await wait(16); }
+          assert.ok(await track.evaluate(el => el.scrollLeft > 30 && el.scrollLeft < el.clientWidth), 'la photo suit le doigt avant qu’il soit levé');
+          await move('touchEnd');
+          const atSlide = (i) => page.waitForFunction(n => { const t = document.querySelector('#v-track'); return Math.abs(t.scrollLeft - n*t.clientWidth) < 3; }, i);
+          await atSlide(1);
+          await viewer.getByText('2 / 11', { exact: true }).waitFor();
+          await swipe(touch, width * .14, y, width * .86, y);
+          await atSlide(0);
+          await viewer.getByText('1 / 11', { exact: true }).waitFor();
           await swipe(touch, width * .5, y - 70, width * .68, y + 70);
-          assert.equal(await viewer.getByText('1 / 11', { exact: true }).count(), 1, 'pas de changement sur un geste surtout vertical');
-          await viewer.locator('#v-img').evaluate(img => img.decode());
+          await atSlide(0);
+          await viewer.getByText('1 / 11', { exact: true }).waitFor();
+          await track.locator('.v-slide[aria-hidden="false"] img').evaluate(img => img.decode());
           await page.screenshot({ path: path.join(output, `diaporama-tactile-${width}.png`) });
           await viewer.getByRole('button', { name: 'Fermer' }).tap();
           await viewer.waitFor({ state: 'hidden' });
+          await page.locator('.shot-link').nth(3).tap();
+          await atSlide(3);
+          await viewer.getByText('4 / 11', { exact: true }).waitFor();
+          await viewer.getByRole('button', { name: 'Fermer' }).tap();
           assert.deepEqual(errors, []);
           checks.push(`${width}px : arrêts natifs, pages longues, Cultures, ouverture en un tap et gestes horizontaux`);
         } finally { await context.close(); }

@@ -218,8 +218,10 @@ test('mobile tactile — arrêts natifs sur Accueil et Cultures, sans mouvement 
 
 test('diaporama — balayage latéral sans bloquer le zoom ni le lien photo natif', () => {
   const html = read('diaporama/index.html');
-  assert.match(html, /touch-action:\s*pan-y pinch-zoom/);
-  assert.match(html, /pointercancel/);
+  assert.match(html, /\.v-track\{[^}]*overflow-x:\s*auto[^}]*scroll-snap-type:\s*x mandatory/);
+  assert.match(html, /\.v-slide\{[^}]*scroll-snap-align:\s*start[^}]*scroll-snap-stop:\s*always/);
+  assert.match(html, /touch-action:\s*pan-x pinch-zoom/);
+  assert.doesNotMatch(html, /viewer\.addEventListener\('pointer(?:down|up)'/);
   assert.match(html, /<a class="shot-link" href="\/e\/img\//);
 });
 
