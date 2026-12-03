@@ -347,8 +347,13 @@ test('5 pages — entrée progressive uniforme (voile + is-entering) et header l
     assert.match(html, /\.is-entering\{transition:none!important\}/, `${rel}: is-entering`);
     assert.match(html, /duration: \.7/, `${rel}: voile ~700 ms`);
     assert.match(html, /\.corners\.scrolled\{background:rgba\([^)]+\);-webkit-backdrop-filter:blur\(18px\)/, `${rel}: header glass au scroll`);
-    assert.match(html, /\.corners \.brand\{margin-top:72px;margin-left:40px\}/, `${rel}: arbre à 72 px du haut et du gauche`);
-    assert.match(html, /\.corners\{height:220px\}/, `${rel}: header 220 px (arbre centré)`);
+    if (['domaine/index.html', 'cultures/index.html'].includes(rel)) {
+      assert.match(html, /\.corners\{height:64px\}/, `${rel}: bandeau desktop ne masquant pas le contenu`);
+      assert.match(html, /scroll-padding-top:64px/);
+    } else {
+      assert.match(html, /\.corners \.brand\{margin-top:72px;margin-left:40px\}/, `${rel}: arbre à 72 px du haut et du gauche`);
+      assert.match(html, /\.corners\{height:220px\}/, `${rel}: header 220 px (arbre centré)`);
+    }
   }
 });
 

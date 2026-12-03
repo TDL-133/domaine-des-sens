@@ -926,6 +926,42 @@ async function frameStats(analyzer, buffer) {
       }
     });
 
+    await run('domaine-cultures-bureau', async checks => {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      try {
+        const page = await context.newPage();
+        await page.goto(base);
+        for (const [label, slug] of [['Domaine', 'domaine'], ['Cultures', 'cultures']]) {
+          await page.locator('.corners').getByRole('link', { name: label, exact: true }).click();
+          await page.waitForURL(`${ORIGIN}/e/${slug}/`);
+          await page.locator('.entry-veil').waitFor({ state: 'hidden' });
+          assert.ok(await page.locator('h1').evaluate(el => {
+            const bar = document.querySelector('.corners').getBoundingClientRect();
+            const title = el.getBoundingClientRect();
+            return bar.height === 64 && title.top >= bar.bottom && title.bottom <= innerHeight;
+          }), `${label}: titre sous la barre de 64 px`);
+          await page.screenshot({ path: path.join(output, `bureau-${slug}-titre.png`) });
+        }
+        assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'y mandatory');
+        const aligned = async id => {
+          await wait(350); // Laisser le geste et la mise en place native se terminer.
+          await page.waitForFunction(selector => Math.abs(document.querySelector(selector).getBoundingClientRect().top - 64) < 4, id, { timeout: 5000 });
+        };
+        await page.mouse.move(900, 600);
+        await page.mouse.wheel(0, 1000);
+        await aligned('#olive');
+        for (const id of ['vigne', 'amande']) {
+          await page.locator(`.culture-nav a[href="#${id}"]`).evaluate(link => link.click());
+          await aligned(`#${id}`);
+        }
+        await page.locator('.foot').evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+        await page.waitForFunction(() => Math.abs(scrollY + innerHeight - document.scrollingElement.scrollHeight) < 4);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), 'none');
+        checks.push('navigation réelle : bandeaux fins, premier arrêt à la molette, ancres sous le guide, pied et mouvement réduit');
+      } finally { await context.close(); }
+    });
+
     /* ---------- Header liquid glass au scroll (brief 16) : axe AA clair + sombre ---------- */
     await run('header-glass', async checks => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });

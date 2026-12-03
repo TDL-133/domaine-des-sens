@@ -207,13 +207,17 @@ main{padding-top:0}
 .main-nav a{font-weight:500}
 .corners.scrolled{background:rgba(244,239,230,.6);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line);color:var(--ink)}
 @media (max-width:900px){.corners .brand{margin-top:15px;margin-left:8px}}
-/* ===== Brief 16 retouche Julien : arbre à 72 px du haut et du gauche (égal), centré verticalement ===== */
-.corners{height:220px}
-.corners .brand{margin-top:72px;margin-left:40px}
+/* Barre fine sur ordinateur : le contenu reste visible sous le bandeau fixe. */
+html{scroll-padding-top:64px}
+.corners{height:64px}
+.corners .brand{margin:0;align-self:center}
+.corners .brand-tree{height:48px}
 @media (max-width:900px){
+  html{scroll-padding-top:128px}
   .corners{height:128px}
   .corners .brand{margin-top:36px;margin-left:20px}
-  .brand-tree{height:56px}
+  .corners .brand{align-self:flex-start}
+  .corners .brand-tree{height:56px}
   .main-nav{font-size:11px}
 }
 /* ===== Retouche typo Julien : liens header en Cormorant Garamond (serif), 400/500 ===== */
