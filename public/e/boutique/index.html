@@ -493,6 +493,8 @@ main{padding-top:96px}
   .brand:hover .brand-tree,.brand:focus-visible .brand-tree{transform:scale(1.06)}
 }
 @media (max-width:900px){.main-nav{font-size:12px}}
+/* ===== Brief 15 : séquence d'apparition explicite (cartes une par une) ===== */
+.is-entering{transition:none!important}
 </style>
 </head>
 <body>
@@ -718,18 +720,29 @@ document.addEventListener('DOMContentLoaded', () => {
   toast.addEventListener('focusin', () => clearTimeout(toastTimer));
   toast.addEventListener('focusout', hideLater);
 
-  /* Mouvement : reveals ScrollTrigger, seulement si permis et chargé */
+  /* Mouvement : séquence d'apparition explicite (brief 15), seulement si permis et chargé */
   if (!reduce && window.gsap && window.ScrollTrigger) {
     document.documentElement.classList.add('mo');
     gsap.registerPlugin(ScrollTrigger);
-    /* Entrée lente (brief 14) : voile noir fondu ~700 ms puis cartes en stagger ~1,2 s */
+    /* Séquence (Julien : jamais tout simultané) : voile → titre → cartes UNE PAR UNE
+       (stagger ~400 ms, ~1,4 s chacune) → usages/pied révélés au scroll. */
     const veil = document.createElement('div');
     veil.className = 'entry-veil';
     document.body.appendChild(veil);
-    gsap.to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() });
-    gsap.utils.toArray('.rv').forEach(el => {
-      const group = [...el.parentElement.children].filter(c => c.classList.contains('rv'));
-      el.style.transitionDelay = Math.min(group.indexOf(el) * 120, 360) + 'ms';
+    const head = $('.shop-head'), cards = gsap.utils.toArray('.card');
+    head.classList.add('is-entering'); cards.forEach(c => c.classList.add('is-entering'));
+    gsap.set(head, { opacity: 0, y: 24 });
+    gsap.set(cards, { opacity: 0, y: 28 });
+    const finish = () => {
+      head.classList.remove('is-entering'); head.classList.add('in'); gsap.set(head, { clearProps: 'opacity,transform' });
+      cards.forEach(c => { c.classList.remove('is-entering'); c.classList.add('in'); }); gsap.set(cards, { clearProps: 'opacity,transform' });
+    };
+    gsap.timeline()
+      .to(veil, { opacity: 0, duration: .7, ease: 'power2.out', onComplete: () => veil.remove() })
+      .to(head, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, '-=.25')
+      .to(cards, { opacity: 1, y: 0, duration: 1.4, stagger: .4, ease: 'power2.out', onComplete: finish }, '-=.5');
+    /* Le reste (order-bar, usages, pied) se révèle au scroll, après la séquence d'entrée */
+    gsap.utils.toArray('.rv').filter(el => !el.classList.contains('card') && !el.classList.contains('shop-head')).forEach(el => {
       ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => el.classList.add('in') });
     });
   }

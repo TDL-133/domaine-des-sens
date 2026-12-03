@@ -301,6 +301,29 @@ test('boutique — phrase commande retirée de la grille, bouton mailto + toast 
   assert.match(html, /Brouillon d'e-mail ouvert — envoyez-le vous-même/, 'toast honnêteté conservé');
 });
 
+test('boutique — séquence explicite : voile → titre → cartes une par une (stagger 400 ms, 1,4 s)', () => {
+  const html = read('boutique/index.html');
+  assert.match(html, /entry-veil/);
+  assert.match(html, /stagger: \.4/);
+  assert.match(html, /duration: 1\.4/);
+  assert.match(html, /\.to\(head/);
+  assert.match(html, /\.to\(cards/);
+  assert.match(html, /\.is-entering\{transition:none!important\}/);
+});
+
+test('venir — giant réduit à 20 %, sous-titre lisible', () => {
+  const html = read('venir/index.html');
+  assert.match(html, /\.giant\{font-size:clamp\(11\.2px,0\.9vw,12\.8px\)\}/);
+  assert.match(html, /\.hero \.place\{[^}]*font-size:16px/);
+});
+
+test('accueil (Kimi) — intro 3 temps, sections 100svh, Eygalières réduit ×0,2', () => {
+  const html = read('index.html');
+  assert.match(html, /duration: 1\.575/, 'voile photo ~1575 ms (intro 3 temps)');
+  assert.match(html, /min-height:100svh/, 'sections 100svh');
+  assert.match(html, /\.s-come \.giant\{[^}]*clamp\(11\.2px,3vw,57\.6px\)/, 'Eygalières landing réduit ×0,2');
+});
+
 /* ---------- Venir (Qwen) ---------- */
 
 test('venir — adresse, itinéraire sécurisé, formulaire mailto fiable sans backend', () => {

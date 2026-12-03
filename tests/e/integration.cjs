@@ -124,6 +124,13 @@ async function trapMailto(page) {
         assert.doesNotMatch(bodyText, /\b0[1-6]\s*\/\s*06\b/, 'plus de numéros 01/06');
         checks.push('4 sections #huile/#domaine/#contact, aucune scène verrouillée, aucun numéro 01/06');
 
+        /* Sections #huile/#domaine à 100svh + Eygalières landing réduit (brief 15, Kimi) */
+        const svh = await page.evaluate(() => ['huile', 'domaine'].map(id => parseFloat(getComputedStyle(document.getElementById(id)).minHeight) >= innerHeight * 0.98));
+        assert.deepEqual(svh, [true, true], 'sections #huile/#domaine à 100svh');
+        const landingGiant = await page.locator('.s-come .giant').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+        assert.ok(landingGiant <= 60, `Eygalières landing réduit ×0,2 (${landingGiant}px)`);
+        checks.push('sections #huile/#domaine 100svh, Eygalières landing réduit');
+
         /* Défilement natif libre : plusieurs wheel déplacent réellement la page, dans les deux sens */
         await page.mouse.move(700, 420);
         const y0 = await page.evaluate(() => scrollY);
@@ -328,6 +335,23 @@ async function trapMailto(page) {
       } finally { await context.close(); }
     });
 
+    /* ---------- Séquence boutique (brief 15) : cartes une par une, jamais toutes simultanées ---------- */
+    await run('boutique-sequence', async checks => {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+      try {
+        const page = await context.newPage();
+        await page.goto(`${ORIGIN}/e/boutique/`, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(1200);
+        const ops = await page.locator('.card').evaluateAll(els => els.map(e => +getComputedStyle(e).opacity));
+        assert.ok(ops[0] >= ops[2], 'cartes en stagger : la 1re plus avancée que la 3e');
+        assert.ok(ops.some(o => o < 1), 'les cartes ne sont pas toutes apparues simultanément');
+        await page.waitForTimeout(2800);
+        const final = await page.locator('.card').evaluateAll(els => els.map(e => +getComputedStyle(e).opacity));
+        assert.deepEqual(final, [1, 1, 1], 'toutes les cartes finissent visibles');
+        checks.push('séquence boutique : voile → titre → cartes une par une (stagger), jamais toutes simultanées');
+      } finally { await context.close(); }
+    });
+
     /* ---------- Venir (Qwen) : Contact et accès, formulaire mailto, tiroir e-mail ---------- */
     await run('venir-desktop', async checks => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
@@ -335,6 +359,9 @@ async function trapMailto(page) {
         const { page, errors } = await openPage(context, `${ORIGIN}/e/venir/`);
         assert.equal(await page.locator('h1').count(), 1);
         assert.match(await page.locator('h1').textContent(), /Contact et accès/);
+        const giantSize = await page.locator('#giant').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+        assert.ok(giantSize <= 14, `giant venir réduit à ~20 % (${giantSize}px)`);
+        assert.equal(await page.locator('.hero .place').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 16, 'sous-titre lisible 16 px');
         assert.equal(await page.locator('header [aria-current="page"]').getAttribute('href'), '/e/venir/');
         assert.match(await page.locator('main').textContent(), /433 chemin de Tourredon/i);
         const maps = page.locator('a[href^="https://maps.google.com/"]');
