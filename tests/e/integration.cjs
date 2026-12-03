@@ -262,6 +262,34 @@ async function frameStats(analyzer, buffer) {
       } finally { await context.close(); }
     });
 
+    await run('intro-fondu-tactile', async checks => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      try {
+        const page = await context.newPage();
+        for (const mode of ['tap', 'automatique']) {
+          await page.goto(`${ORIGIN}/e/`, { waitUntil: 'domcontentloaded' });
+          await page.waitForFunction(() => document.querySelector('#homeLogo svg') && getComputedStyle(document.querySelector('#homeLogo')).opacity === '1' && document.body.classList.contains('intro-on'));
+          await page.evaluate(() => {
+            window.introFrames = [];
+            const alpha = selector => +getComputedStyle(document.querySelector(selector)).opacity;
+            const record = () => {
+              window.introFrames.push({ logo: alpha('#homeLogo'), photo: alpha('#homeClip'), site: alpha('.home-content') });
+              if (document.body.classList.contains('intro-on')) requestAnimationFrame(record);
+            };
+            requestAnimationFrame(record);
+          });
+          if (mode === 'tap') await page.touchscreen.tap(190, 350);
+          await page.waitForFunction(() => !document.body.classList.contains('intro-on'), null, { timeout: mode === 'tap' ? 1200 : 8000 });
+          const frames = await page.evaluate(() => window.introFrames);
+          const between = n => n > .03 && n < .97;
+          assert.ok(frames.some(f => between(f.logo) && between(f.photo) && between(f.site)), `${mode}: logo, photo et site fondent ensemble`);
+          assert.equal(await page.locator('#homeLogo').evaluate(el => el.hidden), true);
+          assert.ok(await page.locator('header .cart-btn').isVisible());
+          checks.push(`${mode}: fondu tactile mesuré image par image`);
+        }
+      } finally { await context.close(); }
+    });
+
     /* ---------- Scroll-snap natif de proximité (GO Julien) : rappel doux, molette libre ---------- */
     await run('accueil-snap', async checks => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });

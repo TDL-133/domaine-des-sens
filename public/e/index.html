@@ -310,6 +310,9 @@ body.flat{overflow:auto}
 .s-home .shade{background:linear-gradient(0deg,rgba(12,11,9,.6),rgba(12,11,9,.24) 28%,rgba(12,11,9,0) 54%)}
 .home-content{position:relative;z-index:2;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:100vh;min-height:100svh;padding:128px var(--gutter) 88px;transition:opacity .3s var(--ease)}
 .intro-on .home-content{opacity:0;pointer-events:none}
+.intro-fading .home-content,.intro-fading .corners{transition:none}
+.intro-fading .corners>*{pointer-events:none}
+.intro-fading .s-home .clip{will-change:opacity}
 .home-content h1{max-width:11ch;font-size:clamp(48px,7vw,96px);line-height:.98;letter-spacing:-.025em;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.4)}
 .home-subtitle{max-width:43ch;margin-top:24px;font-size:clamp(16px,1.5vw,20px);line-height:1.55;color:var(--bone);text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .oil-cta{font:500 clamp(30px,3.5vw,48px)/1.1 var(--serif);text-wrap:balance}
@@ -506,6 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const body = document.body;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tactile = matchMedia('(max-width:900px) and (hover:none) and (pointer:coarse)').matches;
   const framed = self !== top;
   const main = $('#scenes'), header = $('.corners');
   const clip = $('#homeClip'), himg = $('#homeImg'), homeLogo = $('#homeLogo');
@@ -553,18 +557,40 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!window.gsap || framed || reduce || fast) {
     finishIntro();
   } else {
-    const skipOnGesture = () => { if (body.classList.contains('intro-on')) finishIntro(); };
+    const skipOnGesture = () => {
+      if (!body.classList.contains('intro-on')) return;
+      if (tactile) fadeMobile(true);
+      else finishIntro();
+    };
     addEventListener('click', skipOnGesture, true);
     addEventListener('wheel', skipOnGesture, { passive: true });
     addEventListener('touchstart', skipOnGesture, { capture: true, passive: true });
     addEventListener('keydown', skipOnGesture, true);
-    $('#skipIntro').addEventListener('click', () => finishIntro());
+    $('#skipIntro').addEventListener('click', skipOnGesture);
     gsap.set(clip, { clipPath: 'inset(0 0 100% 0)' });
     gsap.set(himg, { scale: 1 });
     gsap.set(homeLogo, { opacity: 0 });
     gsap.set(heroItems, { opacity: 0, y: 28 });
     let introStarted = false, photoOpening = false;
-    const sequenceFallback = setTimeout(finishIntro, 11000);
+    const sequenceFallback = setTimeout(() => tactile ? fadeMobile(true) : finishIntro(), 11000);
+    function fadeMobile(interrupted = false) {
+      if (introDone || photoOpening) return;
+      photoOpening = true;
+      clearTimeout(sequenceFallback);
+      clearTimeout(loadFallback);
+      if (interrupted) currentLogo?.parts.forEach(p => p.g.getAnimations().forEach(a => a.pause()));
+      const content = $('.home-content');
+      body.classList.add('intro-fading');
+      gsap.set(clip, { opacity: 0, clipPath: 'none' });
+      gsap.set(heroItems, { clearProps: 'transform,opacity' });
+      gsap.timeline({ onComplete: () => {
+        finishIntro();
+        gsap.set([clip, content, header], { clearProps: 'opacity' });
+        body.classList.remove('intro-fading');
+      } })
+        .to([clip, content, header], { opacity: 1, duration: .65, ease: 'power1.inOut' }, 0)
+        .to(homeLogo, { opacity: 0, duration: .65, ease: 'power1.inOut' }, 0);
+    }
     const openPhoto = () => {
       if (introDone || photoOpening) return;
       photoOpening = true;
@@ -575,7 +601,8 @@ document.addEventListener('DOMContentLoaded', () => {
       gsap.to(homeLogo, { opacity: 0, duration: 2, ease: 'power1.out', onComplete: () => { clearTimeout(sequenceFallback); finishIntro(true); } });
     };
     const simpleIntro = () => {
-      if (introDone || introStarted) return;
+      if (introDone || introStarted || photoOpening) return;
+      if (tactile) { fadeMobile(); return; }
       introStarted = true;
       gsap.timeline({ onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } })
         .to(homeLogo, { opacity: 1, duration: .3, ease: 'power1.out' }, 0)
@@ -585,16 +612,14 @@ document.addEventListener('DOMContentLoaded', () => {
     mountLogo(homeLogo).then(L => {
       currentLogo = L;
       clearTimeout(loadFallback);
-      if (introDone || introStarted) return;
+      if (introDone || introStarted || photoOpening) return;
       if (!L) { simpleIntro(); return; }
       introStarted = true;
       gsap.set(homeLogo, { opacity: 1 });
-      Promise.resolve().then(() => { L.hideAll(); return L.play({ speed: 1.2 }); })
-        .then(() => { if (!introDone) openPhoto(); }, () => { if (!introDone) openPhoto(); });
+      const afterLogo = () => tactile ? fadeMobile() : openPhoto();
+      Promise.resolve().then(() => { L.hideAll(); return L.play({ speed: 1.2 }); }).then(afterLogo, afterLogo);
     });
   }
-
-  const tactile = matchMedia('(max-width:900px) and (hover:none) and (pointer:coarse)').matches;
   if (!tactile && !reduce && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
     const visual = el => ({ el, media: true }), copy = el => ({ el, media: false });
