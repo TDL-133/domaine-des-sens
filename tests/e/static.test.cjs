@@ -140,13 +140,35 @@ test('the cart is an accessible, initially inert dialog', () => {
   assert.match(html, /<label[^>]+for="gift-message"[^>]*>/);
 });
 
-test('format radios implement roving tabindex and the quantity is announced', () => {
+test('accueil douceur — évocation huile sans configurateur, CTA boutique, galerie', () => {
   const html = read('index.html');
-  const radios = [...html.matchAll(/<button class="fmt"[^>]+role="radio"[^>]*>/g)].map(m => m[0]);
-  assert.equal(radios.length, 3);
-  assert.equal(radios.filter(r => /tabindex="0"/.test(r)).length, 1);
-  assert.equal(radios.filter(r => /tabindex="-1"/.test(r)).length, 2);
-  assert.match(html, /id="q" aria-live="polite"/);
+  /* plus de configurateur sur la landing (formats / quantité / ajout) — brief 12 */
+  assert.doesNotMatch(html, /class="fmt"/, 'plus de radios format sur l\'accueil');
+  assert.doesNotMatch(html, /id="add"/, 'plus de bouton ajouter sur l\'accueil');
+  assert.doesNotMatch(html, /id="q" aria-live/, 'plus de sélecteur quantité sur l\'accueil');
+  /* évocation huile : une image + un CTA vers la boutique */
+  const huile = html.match(/<section[^>]*id="huile"[\s\S]*?<\/section>/);
+  assert.ok(huile, 'section #huile présente');
+  assert.match(huile[0], /<img\b[^>]*>/, 'évocation huile avec image');
+  assert.match(huile[0], /href="\/e\/boutique\/"/, 'CTA huile vers /e/boutique/');
+  /* galerie sobre « Le domaine en images » (3-4 photos existantes) */
+  assert.match(html, /Le domaine en images/, 'section galerie présente');
+  /* arbre de fin : un arbre en fin de page (pied) — complément Julien arbre ouverture + fin */
+  assert.match(html, /class="foot-tree"[^>]*src="\/e\/img\/arbre\.svg"/, 'arbre de fin présent');
+});
+
+test('contenu déplacé — les textes longs de la landing sont bien dans les pages dédiées', () => {
+  const domaine = read('domaine/index.html');
+  assert.match(domaine, /Trente hectares au pied des Alpilles/, 'titre domaine');
+  assert.match(domaine, /Une bergerie entourée d'oliviers, d'amandiers et de vignes/, 'description longue du domaine présente');
+  for (const year of ['2017', '2020', '2021', '2022', '2023', '2024']) assert.match(domaine, new RegExp(year), `frise domaine ${year}`);
+  const cultures = read('cultures/index.html');
+  assert.match(cultures, /Récoltée au peigne dans les oliviers du domaine/, 'description olive');
+  assert.match(cultures, /pressée au moulin/);
+  assert.match(cultures, /AOP bio/);
+  assert.match(cultures, /En bouteille depuis novembre 2023/);
+  assert.match(cultures, /premier vin du domaine/, 'description vigne');
+  assert.match(cultures, /1 500 amandiers/, 'description amande');
 });
 
 test('reduced motion stays instant and luxe removes infinite decoration', () => {

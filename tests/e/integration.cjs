@@ -101,9 +101,9 @@ async function trapMailto(page) {
   };
 
   try {
-    /* ---------- Accueil (Kimi) : FLUX NATUREL 4 sections, défilement libre ----------
-       Attend la livraison de Kimi (public/e/index.html). Contrat : #huile, #domaine, #contact,
-       configurateur 50 cl présélectionné ordre 25/50/2 L, plus de scènes verrouillées ni 01/06. */
+    /* ---------- Accueil (Kimi) : FLUX NATUREL douceur, 4 sections + galerie ----------
+       Contrat brief 12 : #huile/#domaine/#contact, évocation huile SANS configurateur + CTA boutique,
+       galerie « Le domaine en images », défilement libre, plus de scènes verrouillées ni 01/06. */
     await run('accueil-desktop', async checks => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
       try {
@@ -135,27 +135,38 @@ async function trapMailto(page) {
         assert.ok(yUp < yDown - 200, 'le défilement natif remonte librement');
         checks.push('wheel bas/haut successifs déplacent la page sans verrou de scène');
 
-        /* Configurateur accueil : 50 cl présélectionné, ordre 25 → 50 → 2 L */
-        const fmtNames = await page.locator('.fmt').evaluateAll(els => els.map(e => e.dataset.name));
-        assert.equal(fmtNames.length, 3, 'configurateur à 3 formats');
-        assert.match(fmtNames[0], /25 cl/); assert.match(fmtNames[1], /50 cl/); assert.match(fmtNames[2], /2 L/);
-        const checked = await page.locator('.fmt[aria-checked="true"]').getAttribute('data-name');
-        assert.match(checked, /50 cl/, '50 cl présélectionné');
-        checks.push('configurateur : ordre 25/50/2 L, 50 cl présélectionné');
+        /* Huile = évocation SANS configurateur (brief 12) : image + CTA vers la boutique */
+        assert.equal(await page.locator('#huile .fmt, #huile #add, #huile #q').count(), 0, 'plus de configurateur dans #huile');
+        assert.equal(await page.locator('#huile img').count() >= 1, true, 'évocation huile avec image');
+        const huileCta = page.locator('#huile a[href="/e/boutique/"]');
+        assert.equal(await huileCta.count() >= 1, true, 'CTA huile vers /e/boutique/');
+        checks.push('huile = évocation (image + CTA boutique), sans configurateur');
 
-        /* Ajout depuis l'accueil : le panier s'ouvre (tiroir), total correct */
-        await page.locator('#qp').click();
-        await wait(400);
-        await page.locator('#add').click();
-        await wait(900);
-        assert.equal(await page.locator('#count').textContent(), '2');
+        /* Galerie sobre « Le domaine en images » : au moins 3 photos avec alt fidèles */
+        const galleryHeading = page.locator('h2:has-text("Le domaine en images"), h3:has-text("Le domaine en images")');
+        assert.equal(await galleryHeading.count() >= 1, true, 'galerie « Le domaine en images » présente');
+        const galleryImgs = galleryHeading.first().locator('xpath=ancestor::section[1]').locator('img');
+        assert.equal(await galleryImgs.count() >= 3, true, 'galerie avec au moins 3 photos');
+        const alts = await galleryImgs.evaluateAll(els => els.map(e => e.getAttribute('alt')));
+        assert.ok(alts.every(a => a && a.trim().length > 0), 'alt fidèles sur les photos de la galerie');
+        /* Images pleine page : grandes photos (pas des vignettes) — complément Julien */
+        const gallerySizes = await galleryImgs.evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, vw: window.innerWidth }; }));
+        assert.ok(gallerySizes.every(s => s.w >= s.vw * 0.4 && s.h >= 200), 'photos de la galerie pleine page (grandes)');
+        checks.push('galerie « Le domaine en images » : ≥3 photos pleine page, alt renseignés');
+
+        /* Arbre de fin : un arbre en fin de page (pied) — complément Julien arbre ouverture + fin */
+        assert.equal(await page.locator('.foot-tree').count() >= 1, true, 'arbre de fin présent');
+        checks.push('arbre de fin présent (pied)');
+
+        /* Le panier reste accessible via le header (plus d'ajout depuis la landing) */
+        await page.locator('.corners [data-open-cart]').click();
+        await wait(700);
         assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'false');
-        await page.locator('#gift').check();
-        await checkA11y(page, 'accueil panier ouvert avec cadeau');
+        await checkA11y(page, 'accueil panier ouvert');
         await page.screenshot({ path: path.join(output, 'desktop-cart.png') });
         await page.keyboard.press('Escape');
         await wait(600);
-        checks.push('ajout accueil ouvre le tiroir, total et cadeau fonctionnels, Escape restaure');
+        checks.push('panier accessible via le header, tiroir + Escape fonctionnels');
 
         await revealForCapture(page);
         await checkA11y(page, 'accueil flux naturel');
@@ -166,6 +177,12 @@ async function trapMailto(page) {
         assert.equal(resources.some(r => /\/img\/.+\.(?:jpg|png)/.test(r.name)), false);
         assert.deepEqual(errors, []);
         checks.push('assets locaux, zéro erreur console/HTTP, axe clean');
+
+        /* Le CTA huile mène bien à la boutique */
+        await huileCta.first().click();
+        await page.waitForURL('**/e/boutique/', { timeout: 8000 });
+        assert.match(page.url(), /\/e\/boutique\/$/, 'le CTA huile navigue vers /e/boutique/');
+        checks.push('CTA huile → /e/boutique/');
       } finally { await context.close(); }
     });
 
@@ -365,7 +382,9 @@ async function trapMailto(page) {
         await page.goto(base);
         const h1 = await page.locator('h1').count();
         assert.equal(h1, 1, 'accueil : un h1 lisible sans JS');
-        checks.push('sans JS : venir formulaire caché + mailto direct, boutique 3 formats + note e-mail, accueil lisible');
+        assert.equal(await page.locator('#huile img').count() >= 1, true, 'évocation huile lisible sans JS');
+        assert.match(await page.locator('body').textContent(), /Le domaine en images/, 'galerie lisible sans JS');
+        checks.push('sans JS : venir formulaire caché + mailto direct, boutique 3 formats + note e-mail, accueil évocation + galerie lisibles');
       } finally { await context.close(); }
     });
 
