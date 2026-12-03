@@ -1,5 +1,7 @@
 # SPEC E-v2 — version montrable multipage (02/12/2026, GO Julien)
 
+> **Écart acté (GO Julien, 03/12/2026, plan Sol `reports/sol-plan-priorites.md`)** : l'accueil abandonne les 6 scènes forcées (« effet PowerPoint », repères perdus au tactile) pour un **défilement naturel en 4 sections** : ① Eygalières plein écran + « Huile d'olive du Domaine des Sens » + CTA « Découvrir l'huile » ; ② L'olive et son huile (configurateur conservé) ; ③ Le domaine, court (1 photo + acquisition 2020 + mise en bouteille nov. 2023 ; frise complète sur /e/domaine/) ; ④ Contact et accès. Ancres nommées au lieu des numéros 01/06 ; défilement natif libre dans les deux sens, aucune interception molette/tactile en mode normal ; intro logo ×2 (2,7 s) conservée, skippable. Commande par e-mail claire dès la grille boutique et dans le panier (« Commande par e-mail uniquement. Aucun paiement sur ce site. », bouton « Préparer un e-mail ») ; JAMAIS de page Commande factice. Boutique : +/− par carte, ajouts sans ouverture automatique (confirmation annoncée + compteur + « Voir le panier »), ordre 25→50→2 L partout, 50 cl présélectionné au configurateur de l'accueil ; un seul configurateur par surface (supprimé de la boutique, conservé à l'accueil). « Contact et accès » sur la page venir et en bas d'accueil ; « Venir » conservé au menu si la place manque. Routes inchangées.
+
 Objectif : une version **montrable et pro** du site multipage, basée sur E. **Shop NON connecté** (démo). Aucun déploiement sans GO de Julien.
 
 ## Pages à produire (toutes sous `/e/`, le reste du site reste intact)
