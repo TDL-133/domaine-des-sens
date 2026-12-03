@@ -1,8 +1,12 @@
-/* Tests statiques E-v2 multipage — contrat design/SPEC-E-V2.md.
+/* Tests statiques E-v2 multipage — contrat design/SPEC-E-V2.md + GO Julien (dernier brief) :
+   accueil en scroll-snap natif de proximité (coupé en mouvement réduit), galerie courte avec
+   lien /e/diaporama/ puis photos locales dimensionnées, arbre de fin visible sans grand espace ;
+   Venir : H1 visible « Venir au domaine », section #ecrire-au-domaine après le hero, adresse +
+   « Copier l'adresse », aucun formulaire ; lien E-mail des pieds vers /e/venir/#ecrire-au-domaine.
    Chaque page de la SPEC : head, nav, h1 unique, assets locaux, alt, tiroir panier accessible.
-   Les pages de Kimi (index, domaine, cultures, mentions) et les assets de DeepSeek (vendor,
-   fonts, img, favicon) sont vérifiés ici mais ne sont PAS du ressort de Qwen : un échec sur
-   ces fichiers est attribué dans reports/qwen-build.md, pas corrigé par Qwen. */
+   Les pages de Kimi (index, domaine, cultures, mentions, diaporama) et les assets de DeepSeek
+   (vendor, fonts, img, favicon) sont vérifiés ici mais ne sont PAS du ressort de Qwen : un échec
+   sur ces fichiers est attribué dans reports/qwen-build.md, pas corrigé par Qwen. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -91,6 +95,7 @@ for (const { rel, url, active, lane } of PAGES) {
     assert.match(footer[0], /13810 Eygalières/);
     assert.match(footer[0], /mailto:contact@ledomainedessens\.fr/);
     assert.match(footer[0], /href="\/e\/mentions-legales\/"/);
+    assert.match(footer[0], /<a[^>]*href="\/e\/venir\/#ecrire-au-domaine"[^>]*>\s*E-mail\s*<\/a>/, 'lien E-mail du pied vers la section écrire de Venir');
   });
 
   test(`${url} — tiroir panier dialog accessible et initialement inerte [${lane}]`, () => {
@@ -154,8 +159,19 @@ test('accueil douceur — évocation huile sans configurateur ni CTA, galerie, a
   assert.doesNotMatch(huile[0], /AOP/, 'plus de phrase AOP dans #huile');
   const glassCount = (huile[0].match(/class="[^"]*\bglass\b[^"]*"/g) || []).length;
   assert.equal(glassCount, 1, 'un seul cadre glass dans #huile');
-  /* galerie sobre « Le domaine en images » (3-4 photos existantes) */
+  /* galerie courte « Le domaine en images » : lien /e/diaporama/ puis photos locales dimensionnées */
   assert.match(html, /Le domaine en images/, 'section galerie présente');
+  const galerie = html.match(/<section[^>]*id="galerie"[\s\S]*?<\/section>/);
+  assert.ok(galerie, 'section #galerie présente');
+  assert.match(galerie[0], /href="\/e\/diaporama\/"/, 'lien vers /e/diaporama/ dans la galerie');
+  assert.ok(galerie[0].indexOf('href="/e/diaporama/"') < galerie[0].indexOf('<img'), 'lien diaporama placé avant les photos');
+  const gimgs = galerie[0].match(/<img\b[^>]*>/g) || [];
+  assert.ok(gimgs.length >= 3, 'au moins 3 photos locales dans la galerie');
+  for (const img of gimgs) {
+    assert.match(img, /src="\/e\/img\/[^"]+\.webp"/, 'photo locale webp');
+    assert.match(img, /width="\d+"/, 'largeur intrinsèque déclarée (pas de saut de mise en page)');
+    assert.match(img, /height="\d+"/, 'hauteur intrinsèque déclarée (pas de saut de mise en page)');
+  }
   /* arbre de fin animé : #endTree (logo DDS) révélé au scroll — brief 13 */
   assert.match(html, /id="endTree"/, 'arbre de fin animé #endTree présent');
 });
@@ -183,6 +199,13 @@ test('reduced motion stays instant and luxe removes infinite decoration', () => 
   assert.doesNotMatch(html, /\.breathe\(/);
   assert.doesNotMatch(html, /id="cursor"/);
   assert.doesNotMatch(html, /stage\.addEventListener\('mousemove'/);
+});
+
+test('accueil — scroll-snap natif de proximité, désactivé en mouvement réduit', () => {
+  const html = read('index.html');
+  assert.match(html, /scroll-snap-type:\s*y\s+proximity/, 'snap natif vertical de proximité (pas de scène verrouillée)');
+  assert.match(html, /scroll-snap-align:\s*start/, 'points de snap sur les sections');
+  assert.match(html, /prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?scroll-snap-type:\s*none/, 'mouvement réduit : aucun snap');
 });
 
 /* ---------- Boutique (Qwen) — P0/P1 : cartes par format, commande e-mail ---------- */
@@ -334,12 +357,14 @@ test('boutique — séquence explicite : voile → titre → cartes une par une 
   assert.match(html, /\.is-entering\{transition:none!important\}/);
 });
 
-test('venir — hero épuré : h1 sr-only non visible, plus de titre géant ni sous-ligne', () => {
+test('venir — H1 visible « Venir au domaine », section #ecrire-au-domaine après le hero', () => {
   const html = read('venir/index.html');
-  assert.match(html, /<h1 class="sr-only">Contact et accès<\/h1>/, 'h1 accessible sr-only');
-  assert.match(html, /\.sr-only\{position:absolute;width:1px;height:1px/);
-  assert.doesNotMatch(html, /class="giant" id="giant"/, 'plus de titre géant visible');
-  assert.doesNotMatch(html, /Eygalières — au pied des Alpilles, entre Saint-Rémy-de-Provence et Orgon\.<\/p>/, 'plus de sous-ligne hero');
+  assert.match(html, /<h1[^>]*>\s*Venir au domaine\s*<\/h1>/, 'H1 visible Venir au domaine');
+  assert.doesNotMatch(html, /<h1[^>]*class="[^"]*sr-only/, 'le H1 n’est plus masqué en sr-only');
+  const section = html.indexOf('id="ecrire-au-domaine"');
+  assert.ok(section > 0, 'section #ecrire-au-domaine présente');
+  assert.ok(section > html.indexOf('<section'), 'la section écrire suit le hero');
+  assert.match(html, /href="(?:\/e\/venir\/)?#ecrire-au-domaine"/, 'lien ancré vers la section écrire');
 });
 
 test('accueil (Kimi) — intro 3 temps, sections 100svh, #contact CTA + coordonnées au pied', () => {
@@ -354,26 +379,32 @@ test('accueil (Kimi) — intro 3 temps, sections 100svh, #contact CTA + coordonn
 
 /* ---------- Venir (Qwen) ---------- */
 
-test('venir — adresse, itinéraire sécurisé, formulaire mailto fiable sans backend', () => {
+test('venir — adresse + « Copier l’adresse », aucun formulaire, lisible sans JS', () => {
   const html = read('venir/index.html');
   assert.match(html, /433 chemin de Tourredon/i);
   assert.match(html, /13810 Eygalières/);
-  assert.match(html, /Eygalières/);
-  assert.match(html, /<h1[^>]*>Contact et accès<\/h1>/, 'titre principal Contact et accès (P1.3)');
   const maps = html.match(/<a[^>]+href="https:\/\/maps\.google\.com\/[^"]*"[^>]*>/);
   assert.ok(maps, 'lien Google Maps absent');
   assert.match(maps[0], /rel="noopener"/);
-  assert.match(html, /<form[^>]+id="contact-form"[^>]+hidden/);
-  assert.doesNotMatch(html, /novalidate/i);
-  assert.match(html, /<noscript>[\s\S]*?mailto:contact@ledomainedessens\.fr[\s\S]*?<\/noscript>/);
-  assert.doesNotMatch(html, /action="mailto:/);
+  assert.match(html, /Copier l['’]adresse/, 'bouton Copier l’adresse');
+  assert.doesNotMatch(html, /<form[\s>]/, 'plus de formulaire sur Venir');
+  assert.doesNotMatch(html, /id="contact-form"|id="contact-name"|id="contact-email"|id="contact-message"/, 'plus de champs de contact');
+  assert.doesNotMatch(html, /id="ecrire-au-domaine"[^>]*\bhidden\b/, 'section écrire lisible sans JS (non hidden)');
   assert.match(html, /mailto:contact@ledomainedessens\.fr/);
-  assert.match(html, /id="mailto-fallback"/);
-  for (const id of ['contact-name', 'contact-email', 'contact-message']) {
-    assert.match(html, new RegExp(`id="${id}"`));
-    assert.match(html, new RegExp(`<label[^>]+for="${id}"`));
-  }
-  assert.match(html, /type="submit"/);
   /* pas d'horaires inventés : aucun créneau chiffré de type « 9h-18h » */
   assert.doesNotMatch(html, /\d{1,2}\s*h\s*[-–à]\s*\d{1,2}\s*h/);
+});
+
+test('diaporama (Kimi) — galerie complète : photos locales avec alt, pied E-mail ancré', () => {
+  const html = read('diaporama/index.html');
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'un seul h1');
+  const imgs = html.replace(/<script[\s\S]*?<\/script>/g, '').match(/<img\b[^>]*>/g) || [];
+  assert.ok(imgs.length >= 3, 'au moins 3 photos');
+  for (const img of imgs) {
+    assert.match(img, /src="\/e\/img\/[^"]+\.(?:webp|svg)"/, 'photo locale webp/svg');
+    assert.match(img, /alt="[^"]*"/);
+  }
+  const footer = html.match(/<footer[\s\S]*?<\/footer>/);
+  assert.ok(footer, 'pas de <footer>');
+  assert.match(footer[0], /<a[^>]*href="\/e\/venir\/#ecrire-au-domaine"[^>]*>\s*E-mail\s*<\/a>/, 'lien E-mail du pied vers la section écrire');
 });
