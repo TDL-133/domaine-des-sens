@@ -513,7 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const framed = self !== top;
   const main = $('#scenes'), header = $('.corners');
   const clip = $('#homeClip'), himg = $('#homeImg'), homeLogo = $('#homeLogo');
-  const heroItems = [$('#home-title'), $('.home-subtitle')];
+  const heroItems = [$('#home-title'), $('.home-subtitle')], homeContent = $('.home-content');
   let introDone = false, currentLogo = null, chromeTick = false;
 
   const mountLogo = el => {
@@ -533,24 +533,22 @@ document.addEventListener('DOMContentLoaded', () => {
   addEventListener('scroll', requestChrome, { passive: true });
   addEventListener('resize', requestChrome, { passive: true });
 
-  const finishIntro = (reveal = false) => {
+  const finishIntro = () => {
     if (introDone) return;
     introDone = true;
     if (currentLogo?.parts) currentLogo.parts.forEach(p => p.g.getAnimations().forEach(a => a.cancel()));
     if (window.gsap) {
-      gsap.killTweensOf([clip, himg, homeLogo]);
+      gsap.killTweensOf([clip, himg, homeLogo, homeContent, header, ...heroItems]);
       gsap.set(clip, { clipPath: 'inset(0% 0% 0% 0%)' });
       gsap.set(himg, { scale: 1 });
-      if (!reveal) gsap.set(heroItems, { clearProps: 'transform,opacity' });
+      gsap.set(heroItems, { clearProps: 'transform,opacity' });
+      gsap.set([homeContent, header], { clearProps: 'opacity' });
     } else {
       clip.style.clipPath = 'none';
     }
     homeLogo.hidden = true;
-    body.classList.remove('intro-on');
+    body.classList.remove('intro-on', 'intro-fading');
     updateChrome();
-    if (reveal && window.gsap && !reduce) {
-      gsap.to(heroItems, { opacity: 1, y: 0, duration: 1.8, stagger: .35, ease: 'power2.out', clearProps: 'transform,opacity' });
-    }
   };
 
   const fast = location.search.includes('nointro');
@@ -579,34 +577,31 @@ document.addEventListener('DOMContentLoaded', () => {
       clearTimeout(sequenceFallback);
       clearTimeout(loadFallback);
       if (interrupted) currentLogo?.parts.forEach(p => p.g.getAnimations().forEach(a => a.pause()));
-      const content = $('.home-content');
       body.classList.add('intro-fading');
       gsap.set(clip, { opacity: 0, clipPath: 'none' });
       gsap.set(heroItems, { clearProps: 'transform,opacity' });
       gsap.timeline({ onComplete: () => {
         finishIntro();
-        gsap.set([clip, content, header], { clearProps: 'opacity' });
+        gsap.set([clip, homeContent, header], { clearProps: 'opacity' });
         body.classList.remove('intro-fading');
       } })
-        .to([clip, content, header], { opacity: 1, duration: .65, ease: 'power1.inOut' }, 0)
+        .to([clip, homeContent, header], { opacity: 1, duration: .65, ease: 'power1.inOut' }, 0)
         .to(homeLogo, { opacity: 0, duration: .65, ease: 'power1.inOut' }, 0);
     }
     const openPhoto = () => {
       if (introDone || photoOpening) return;
       photoOpening = true;
-      gsap.to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.575, ease: 'power2.inOut', onComplete: () => { if (!introDone) setTimeout(fadeLogo, 2500); } });
-    };
-    const fadeLogo = () => {
-      if (introDone) return;
-      gsap.to(homeLogo, { opacity: 0, duration: 2, ease: 'power1.out', onComplete: () => { clearTimeout(sequenceFallback); finishIntro(true); } });
+      body.classList.add('intro-fading');
+      gsap.to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.575, ease: 'power2.inOut', onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } });
+      gsap.to([homeContent, header], { opacity: 1, duration: 1.2, ease: 'power2.out' });
+      gsap.to(heroItems, { opacity: 1, y: 0, duration: 1.2, stagger: 0, ease: 'power2.out', clearProps: 'transform,opacity' });
+      gsap.to(homeLogo, { opacity: 0, duration: .6, ease: 'power1.out' });
     };
     const simpleIntro = () => {
       if (introDone || introStarted || photoOpening) return;
       if (tactile) { fadeMobile(); return; }
       introStarted = true;
-      gsap.timeline({ onComplete: () => { clearTimeout(sequenceFallback); finishIntro(); } })
-        .to(homeLogo, { opacity: 1, duration: .3, ease: 'power1.out' }, 0)
-        .to(clip, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.575, ease: 'power2.inOut' }, .35);
+      openPhoto();
     };
     const loadFallback = setTimeout(simpleIntro, 1200);
     mountLogo(homeLogo).then(L => {
