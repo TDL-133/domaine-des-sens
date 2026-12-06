@@ -291,7 +291,6 @@ main{padding-top:0}
   <section class="gallery" aria-labelledby="galerie-titre">
     <div class="gallery-head">
       <h2 class="rv" id="galerie-titre">Diaporama</h2>
-      <p class="hint rv">Sélectionnez une photographie pour l'afficher en grand.<span class="js-hint" hidden> Flèches ← et → pour naviguer, Échap pour fermer.</span></p>
     </div>
     <ol class="grid">
       <li>
@@ -542,7 +541,6 @@ document.addEventListener('DOMContentLoaded', () => {
     vImg.removeAttribute('src'); vImg.removeAttribute('srcset');
     if (lastLink) { lastLink.focus({ preventScroll: true }); lastLink = null; }
   });
-  $('.js-hint').hidden = false;
 
   /* ===== Panier commun (même clé et mêmes règles que les autres pages) ===== */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
