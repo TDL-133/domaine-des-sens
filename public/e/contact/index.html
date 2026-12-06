@@ -40,6 +40,15 @@ form button{justify-self:start;min-height:44px;padding:0 24px;border:1px solid v
 @media (max-width:560px){.fields{grid-template-columns:1fr;gap:10px}.field input{min-width:0}}
 </style>
 <link rel="stylesheet" href="/e/header.css">
+<style>
+/* Fix Sol : l'arbre du header ne doit jamais masquer un champ (320 px).
+   Le logo pend sous la barre (top:44 + 56 px) et, en header fixe, recouvrait les champs
+   au défilement. Sur mobile, le header de contact passe en position:absolute : il défile
+   avec le contenu (l'arbre compris) → plus aucun champ masqué. Hauteur de barre inchangée (64 px). */
+@media (max-width:900px){
+  .corners{position:absolute}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>

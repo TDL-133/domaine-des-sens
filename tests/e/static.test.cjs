@@ -422,6 +422,19 @@ test('contact — page formulaire visible + mailto fonctionnel, nav Contact acti
   for (const id of ['nom', 'email', 'objet', 'message']) assert.match(html, new RegExp(`id="${id}"`));
 });
 
+test('toutes les pages public/e/ — menu homogène Contact → /e/contact/ (Sol)', () => {
+  const dirs = fs.readdirSync(ROOT, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+  const pages = ['index.html', ...dirs.map(d => `${d}/index.html`)].filter(rel => fs.existsSync(path.join(ROOT, rel)));
+  assert.ok(pages.length >= 8, 'au moins 8 pages découvertes');
+  for (const rel of pages) {
+    const html = read(rel);
+    const nav = html.match(/<nav[^>]*aria-label="Navigation principale"[\s\S]*?<\/nav>/);
+    assert.ok(nav, `${rel}: nav principale présente`);
+    assert.match(nav[0], /href="\/e\/contact\/"[^>]*>Contact</, `${rel}: menu Contact → /e/contact/`);
+    assert.doesNotMatch(nav[0], /href="\/e\/venir\/"/, `${rel}: plus de Venir dans le nav`);
+  }
+});
+
 test('5 pages — menu Contact vers /e/contact/, Venir conservé au pied (Découvrir)', () => {
   for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
     const html = read(rel);

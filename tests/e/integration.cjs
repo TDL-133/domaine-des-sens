@@ -1159,7 +1159,18 @@ async function frameStats(analyzer, buffer) {
         await sp.goto(`${ORIGIN}/e/contact/`, { waitUntil: 'networkidle' });
         assert.equal(await sp.locator('#contact-form').isVisible(), true, 'formulaire visible à 320 px');
         assert.equal(await sp.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1), false, 'pas de débordement 320 px');
-        await sp.screenshot({ path: path.join(output, 'contact-320.png') });
+        /* Fix Sol : header mobile absolute → défile avec le contenu, l'arbre ne masque aucun champ */
+        const pos = await sp.evaluate(() => getComputedStyle(document.querySelector('.corners')).position);
+        assert.equal(pos, 'absolute', 'header mobile absolute (défile avec le contenu)');
+        await sp.locator('#email').scrollIntoViewIfNeeded();
+        await sp.waitForTimeout(300);
+        const overlap = await sp.evaluate(() => {
+          const tree = document.querySelector('.brand-tree').getBoundingClientRect();
+          const field = document.getElementById('email').getBoundingClientRect();
+          return !(field.right < tree.left || field.left > tree.right || field.bottom < tree.top || field.top > tree.bottom);
+        });
+        assert.equal(overlap, false, 'champ e-mail non masqué par l\'arbre au défilement');
+        await sp.screenshot({ path: path.join(output, 'contact-320-scroll.png') });
         await sp.close(); await small.close();
         checks.push('contact : formulaire visible à 320 px sans débordement, reduced-motion statique');
       } finally { await context.close(); }
