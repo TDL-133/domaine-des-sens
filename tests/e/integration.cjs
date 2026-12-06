@@ -1047,6 +1047,49 @@ async function frameStats(analyzer, buffer) {
       } finally { await context.close(); }
     });
 
+    /* ---------- Cultures point 4 (Julien) : premier écran illustré + ancres douces ---------- */
+    await run('cultures-ancres', async checks => {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+      try {
+        const { page } = await openPage(context, `${ORIGIN}/e/cultures/`);
+        await page.waitForFunction(() => !document.querySelector('.entry-veil') && !document.querySelector('.is-entering'), null, { timeout: 8000 }).catch(() => {});
+        assert.equal(await page.evaluate(() => scrollY), 0);
+        const firstScreen = await page.evaluate(() => {
+          const inView = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width > 0; };
+          const links = [...document.querySelectorAll('.culture-nav a')];
+          return { img: inView(document.querySelector('.culture-start .bg img')), h1: inView(document.querySelector('.page-intro h1')), links: links.length === 3 && links.every(inView) };
+        });
+        assert.deepEqual(firstScreen, { img: true, h1: true, links: true }, 'premier écran : image + titre + 3 accès sans défiler');
+        await page.screenshot({ path: path.join(output, 'cultures-premier-ecran.png') });
+        checks.push('premier écran illustré : image + Les cultures + 3 accès visibles sans défiler');
+        for (const id of ['olive', 'vigne', 'amande']) {
+          await page.evaluate(() => scrollTo(0, 0)); await wait(400);
+          await page.locator(`.culture-nav a[href="#${id}"]`).click();
+          await wait(2000);
+          const state = await page.evaluate(secId => {
+            const sec = document.getElementById(secId);
+            const r = sec.getBoundingClientRect();
+            const copy = sec.querySelector('.culture-copy');
+            return { top: Math.round(r.top), copyOpacity: +getComputedStyle(copy).opacity, vh: innerHeight };
+          }, id);
+          assert.ok(state.top >= -5 && state.top < state.vh * 0.5, `#${id} amenée en vue (top ${state.top})`);
+          assert.ok(state.copyOpacity >= 0.99, `#${id} texte explicatif révélé (opacité ${state.copyOpacity})`);
+          await page.screenshot({ path: path.join(output, `cultures-apres-${id}.png`) });
+          checks.push(`clic #${id} : déplacement doux ~1,2 s, texte + illustration révélés`);
+        }
+        await page.close();
+        /* reduced-motion : saut immédiat */
+        const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+        const rp = await rctx.newPage();
+        await rp.goto(`${ORIGIN}/e/cultures/`, { waitUntil: 'networkidle' });
+        await rp.locator('.culture-nav a[href="#vigne"]').click();
+        await wait(200);
+        assert.ok(await rp.evaluate(() => scrollY) > 100, 'reduced-motion : ancre immédiate');
+        await rp.close(); await rctx.close();
+        checks.push('reduced-motion : ancre immédiate, vraies ancres conservées');
+      } finally { await context.close(); }
+    });
+
     fs.writeFileSync(path.join(output, 'integration-report.json'), JSON.stringify(report, null, 2));
     const passed = report.sections.filter(s => s.status === 'pass').length;
     const failed = report.sections.filter(s => s.status === 'fail');

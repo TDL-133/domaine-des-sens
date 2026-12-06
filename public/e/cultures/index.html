@@ -216,6 +216,14 @@ main{padding-top:0}
 }
 @keyframes art-arrival{from{opacity:.55;transform:scale(.965)}to{opacity:1;transform:none}}
 @keyframes copy-arrival{from{opacity:.75;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* ===== Point 4 Julien : premier écran illustré (titre + 3 accès sans défiler) ===== */
+.culture-start{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:100svh;overflow:hidden;background:var(--black)}
+.culture-start .bg{position:absolute;inset:0;z-index:0}
+.culture-start .bg img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.culture-start .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(12,11,9,.94),rgba(12,11,9,.62) 45%,rgba(12,11,9,.78))}
+.culture-start .page-intro{position:relative;z-index:2;border-bottom:0;padding:0 var(--gutter);text-align:center}
+.culture-start .culture-nav{position:relative;z-index:2;border-bottom:0;justify-content:center;padding:28px var(--gutter);font-size:18px}
+.culture-start .culture-nav a{color:var(--bone)}
 </style>
 <link rel="stylesheet" href="/e/header.css">
 <script>
@@ -246,6 +254,8 @@ main{padding-top:0}
 </header>
 <main id="contenu">
   <div class="culture-start">
+    <div class="bg"><img src="/e/img/eygalieres.webp" alt="Eygalières et les Alpilles au coucher du soleil" fetchpriority="high"></div>
+    <div class="shade"></div>
     <header class="page-intro"><h1 class="rv">Les cultures</h1></header>
     <nav class="culture-nav" aria-label="Les trois cultures"><a class="u-line" href="#olive">L'olive</a><a class="u-line" href="#vigne">La vigne</a><a class="u-line" href="#amande">L'amande</a></nav>
   </div>
@@ -321,6 +331,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const orderLink = $('#order-link');
   $('#checkout').addEventListener('click', () => { if (!C) return; orderLink.href = C.orderEmail(cart, { gift: $('#gift').checked, giftMessage: $('#gift-message').value }); orderLink.click(); clearTimeout(toastTimer); toast.hidden = false; toast.classList.add('on'); scheduleToast(); });
   render();
+  /* Ancres cultures (point 4 Julien) : déplacement doux et visible ~1,2 s vers la section,
+     illustration + texte explicatif révélés à l'arrivée. Vraies ancres conservées (href=#olive) :
+     accès direct par URL et sans JS natifs ; reduced-motion = immédiat. */
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $$('.culture-nav a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      target.querySelectorAll('.rv,.rv-img').forEach(el => el.classList.add('in'));
+      target.classList.add('is-arriving');
+      const y = Math.max(0, target.getBoundingClientRect().top + scrollY - hd.getBoundingClientRect().height - 16);
+      history.replaceState(null, '', a.getAttribute('href'));
+      if (reduceMotion || !window.gsap) { scrollTo({ top: y, behavior: 'auto' }); return; }
+      const root = document.documentElement;
+      const snap = root.style.scrollSnapType, beh = root.style.scrollBehavior;
+      root.style.scrollSnapType = 'none'; root.style.scrollBehavior = 'auto';
+      const proxy = { y: scrollY };
+      gsap.to(proxy, { y, duration: 1.2, ease: 'power2.inOut', onUpdate: () => scrollTo(0, proxy.y),
+        onComplete: () => { root.style.scrollSnapType = snap; root.style.scrollBehavior = beh; } });
+    });
+  });
   /* Tactile : une seule arrivée par culture, sans lire ni bloquer les gestes de défilement. */
   if (matchMedia('(max-width:900px) and (hover:none) and (pointer:coarse)').matches) {
     if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

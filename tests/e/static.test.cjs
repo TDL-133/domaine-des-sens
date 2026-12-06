@@ -322,6 +322,17 @@ test('cultures — gravures dévoilées au masque clip-path 1,8 s + textes déca
   assert.match(html, /prefers-reduced-motion: reduce\)'\)\.matches \|\| !window\.gsap/);
 });
 
+test('cultures — premier écran illustré (image + titre + 3 accès) et ancres douces', () => {
+  const html = read('cultures/index.html');
+  assert.match(html, /<div class="culture-start">[\s\S]*?<img src="\/e\/img\/eygalieres\.webp"/, 'image locale au premier écran');
+  assert.match(html, /\.culture-start\{position:relative;[^}]*min-height:100svh/, 'premier écran plein viewport');
+  assert.match(html, /<h1 class="rv">Les cultures<\/h1>/, 'titre Les cultures');
+  for (const id of ['olive', 'vigne', 'amande']) assert.match(html, new RegExp(`href="#${id}"`), `ancre #${id}`);
+  assert.match(html, /duration: 1\.2/, 'défilement doux ~1,2 s');
+  assert.match(html, /history\.replaceState/, 'vraie ancre conservée (URL)');
+  assert.match(html, /reduceMotion \|\| !window\.gsap/, 'reduced-motion immédiat');
+});
+
 test('5 pages — header liens +50 % (20 px), typo sans Black (500), hover arbre scale 1.06', () => {
   for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
     const html = read(rel);
