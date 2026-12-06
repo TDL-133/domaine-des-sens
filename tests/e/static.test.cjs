@@ -276,33 +276,35 @@ test('boutique — habillage noir (fond --black, textes bone, primaires inversé
   const fmts = [...html.matchAll(/data-format="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(fmts, ['25', '50', '2'], 'ordre inchangé 25/50/2 L');
   assert.match(html, /Voir le panier/);
-  assert.match(html, /Commande par e-mail uniquement/);
+  assert.match(html, /Votre panier est repris dans un brouillon/);
   assert.match(html, /À table, en cadeau, en cuisine/);
   assert.doesNotMatch(html, /class="fmt"|id="configurateur"/);
 });
 
-test('boutique — commande par e-mail claire, aucun paiement, pas de page Commande factice', () => {
+test('boutique — commande par e-mail claire (point 7), aucun paiement, pas de page Commande factice', () => {
   const html = read('boutique/index.html');
-  assert.match(html, /Commande par e-mail uniquement/);
-  assert.match(html, /Aucun paiement sur ce site/);
-  assert.match(html, /Préparer un e-mail/);
+  assert.match(html, /Votre panier est repris dans un brouillon\. Relisez-le puis envoyez-le depuis votre messagerie\. Aucun paiement sur ce site\./);
+  assert.match(html, /Préparer ma commande par e-mail/);
   assert.match(html, /id="order-link"/);
   assert.match(html, /mailto:contact@ledomainedessens\.fr/);
   assert.doesNotMatch(html, /La commande en ligne arrive bientôt/);
   assert.doesNotMatch(html, /Paiement sécurisé/);
+  assert.doesNotMatch(html, /Envoyer ma commande/);
+  assert.doesNotMatch(html, /Commande reçue/);
   assert.doesNotMatch(html, /action="mailto:/);
   assert.doesNotMatch(html, /href="\/e\/commande\/"/);
 });
 
-test('toutes les pages — tiroir commande e-mail cohérent, plus de « arrive bientôt » ni « Commander »', () => {
-  for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
+test('toutes les pages à tiroir — texte commande point 7 cohérent, jamais « Envoyer ma commande » ni « Commande reçue »', () => {
+  for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html', 'diaporama/index.html']) {
     const html = read(rel);
-    assert.match(html, /Préparer un e-mail/, `${rel}: bouton Préparer un e-mail`);
-    assert.match(html, /Commande par e-mail uniquement/, `${rel}: mention commande e-mail`);
-    assert.match(html, /Aucun paiement sur ce site/, `${rel}: aucun paiement`);
+    assert.match(html, /Préparer ma commande par e-mail/, `${rel}: bouton Préparer ma commande par e-mail`);
+    assert.match(html, /Votre panier est repris dans un brouillon\. Relisez-le puis envoyez-le depuis votre messagerie\. Aucun paiement sur ce site\./, `${rel}: texte d'aide point 7`);
     assert.match(html, /id="order-link"/, `${rel}: lien mailto récap`);
     assert.doesNotMatch(html, /La commande en ligne arrive bientôt/, `${rel}: plus de « arrive bientôt »`);
     assert.doesNotMatch(html, />Commander</, `${rel}: plus de bouton Commander factice`);
+    assert.doesNotMatch(html, /Envoyer ma commande/, `${rel}: jamais Envoyer ma commande`);
+    assert.doesNotMatch(html, /Commande reçue/, `${rel}: jamais Commande reçue`);
   }
 });
 
@@ -378,7 +380,7 @@ test('boutique — phrase commande retirée de la grille, bouton mailto + toast 
   assert.ok(orderBar, 'order-bar présent');
   assert.doesNotMatch(orderBar[0], /Commande par e-mail uniquement/, 'phrase commande retirée de la grille');
   assert.match(orderBar[0], /Voir le panier/);
-  assert.match(html, /id="checkout">Préparer un e-mail</, 'bouton Préparer un e-mail conservé');
+  assert.match(html, /id="checkout">Préparer ma commande par e-mail</, 'bouton Préparer ma commande par e-mail conservé');
   assert.match(html, /Brouillon d'e-mail ouvert — envoyez-le vous-même/, 'toast honnêteté conservé');
 });
 

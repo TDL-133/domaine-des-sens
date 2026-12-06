@@ -507,7 +507,7 @@ async function frameStats(analyzer, buffer) {
         await page.screenshot({ path: path.join(output, 'boutique-cart.png') });
         checks.push('« Voir le panier » ouvre le tiroir, focus dedans, cadeau + message');
 
-        /* Commande par e-mail : « Préparer un e-mail » → mailto avec récapitulatif */
+        /* Commande par e-mail : « Préparer ma commande par e-mail » → mailto avec récapitulatif */
         await page.locator('#checkout').click();
         await wait(300);
         const mailtos = await page.evaluate(() => window.__mailtos);
@@ -523,7 +523,7 @@ async function frameStats(analyzer, buffer) {
         assert.match(body, /Joyeux anniversaire/);
         assert.equal(await page.locator('#toast').evaluate(el => el.classList.contains('on')), true);
         assert.match(await page.locator('#toast').textContent(), /Brouillon d'e-mail ouvert/);
-        checks.push('« Préparer un e-mail » ouvre un mailto avec récap (lignes, total, cadeau), toast confirmation');
+        checks.push('« Préparer ma commande par e-mail » ouvre un mailto avec récap (lignes, total, cadeau), toast confirmation');
 
         /* Escape restaure le focus ; quantités dans le tiroir */
         await page.keyboard.press('Escape');
@@ -752,8 +752,8 @@ async function frameStats(analyzer, buffer) {
           await trapMailto(page);
           await page.locator('.corners [data-open-cart]').click();
           await wait(500);
-          assert.match(await page.locator('#dfoot').textContent(), /Commande par e-mail uniquement/);
-          assert.match(await page.locator('#checkout').textContent(), /Préparer un e-mail/);
+          assert.match(await page.locator('#dfoot').textContent(), /Votre panier est repris dans un brouillon/);
+          assert.match(await page.locator('#checkout').textContent(), /Préparer ma commande par e-mail/);
           await page.locator('#checkout').click();
           await wait(300);
           const mailtos = await page.evaluate(() => window.__mailtos);
