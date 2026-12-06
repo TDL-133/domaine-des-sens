@@ -305,8 +305,9 @@ body.flat{overflow:auto}
 .end-tree svg{display:block;width:100%;height:auto}
 .foot .foot-tree{width:auto;height:38px;opacity:.85}
 /* Flux naturel — quatre sections, sans scène fixe ni interception du défilement. */
-.scene{position:relative;inset:auto;height:auto;min-height:0;visibility:visible;overflow:hidden;scroll-margin-top:190px}
+.scene{position:relative;inset:auto;height:auto;min-height:0;visibility:visible;overflow:hidden;scroll-margin-top:0}
 .scene h1,.scene h2{scroll-margin-top:190px}
+.s-gallery,.s-come{scroll-margin-top:190px}
 .s-home{min-height:100vh;min-height:100svh;display:flex;background:var(--black)}
 /* Photo de héros sans voile général : seul le bas de l'image (titre) reçoit un fond local. */
 .s-home .shade{background:linear-gradient(0deg,rgba(12,11,9,.6),rgba(12,11,9,.24) 28%,rgba(12,11,9,0) 54%)}
@@ -376,7 +377,7 @@ body.flat{overflow:auto}
 }
 @media (max-width:900px){
   html{scroll-padding-top:64px}
-  .scene,.scene h1,.scene h2{scroll-margin-top:150px}
+  .scene,.scene h1,.scene h2,.s-gallery,.s-come{scroll-margin-top:0}
   .brand-tree{position:absolute;top:44px;left:36px;width:82.04px;height:56px;margin:0;padding-top:0}
   .brand-tree .brand-mark{height:56px}
   .brand-name{margin-top:4px;font-size:14px}

@@ -339,12 +339,16 @@ document.addEventListener('DOMContentLoaded', () => {
     a.addEventListener('click', e => {
       const target = document.querySelector(a.getAttribute('href'));
       if (!target) return;
-      e.preventDefault();
       target.querySelectorAll('.rv,.rv-img').forEach(el => el.classList.add('in'));
       target.classList.add('is-arriving');
-      const y = Math.max(0, target.getBoundingClientRect().top + scrollY - hd.getBoundingClientRect().height - 16);
+      /* Snap natif mandatory (mobile) ou reduced-motion : on laisse l'ancre native gérer
+         (saut + snap + observateur d'arrivée), sans GSAP qui entrerait en conflit avec le snap. */
+      const mandatory = /mandatory/.test(getComputedStyle(document.documentElement).scrollSnapType);
+      if (mandatory || reduceMotion || !window.gsap) return;
+      /* Desktop (snap proximity) : déplacement doux et visible ~1,2 s (point 4 Julien). */
+      e.preventDefault();
+      const y = Math.max(0, target.getBoundingClientRect().top + scrollY - hd.getBoundingClientRect().height);
       history.replaceState(null, '', a.getAttribute('href'));
-      if (reduceMotion || !window.gsap) { scrollTo({ top: y, behavior: 'auto' }); return; }
       const root = document.documentElement;
       const snap = root.style.scrollSnapType, beh = root.style.scrollBehavior;
       root.style.scrollSnapType = 'none'; root.style.scrollBehavior = 'auto';
