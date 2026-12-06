@@ -717,9 +717,14 @@ document.addEventListener('DOMContentLoaded', () => {
     qp.addEventListener('click', () => { q++; qEl.textContent = q; qm.disabled = false; });
     $('[data-add]', card).addEventListener('click', () => {
       if (!C) return;
+      /* Point 6 Julien : le tiroir s'ouvre UNIQUEMENT quand le panier passe de vide à rempli
+         (premier ajout). Les ajouts suivants gardent confirmation + compteur, sans rouvrir.
+         Les +/− de quantité ne déclenchent jamais l'ouverture. */
+      const wasEmpty = C.totals(cart).count === 0;
       C.addItem(cart, product, q);
       render(); bump();
       confirm.textContent = `${q} × ${fmt === '2' ? '2 L' : fmt + ' cl'} ajoutées au panier`;
+      if (wasEmpty) openCart();
     });
   });
   $('#lines').addEventListener('click', e => {

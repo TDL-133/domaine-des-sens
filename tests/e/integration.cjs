@@ -463,29 +463,37 @@ async function frameStats(analyzer, buffer) {
         await page.screenshot({ path: path.join(output, 'boutique-desktop.png'), fullPage: true });
         checks.push('boutique : ordre 25/50/2 L, un h1, nav active, sans configurateur, axe clean');
 
-        /* +/− par carte : 3 × 25 cl, ajout SANS ouvrir le tiroir, confirmation annoncée */
+        /* Point 6 : +/− par carte ; le 1er ajout (vide→rempli) OUVRE le tiroir, focus dedans */
         await trapMailto(page);
         const card25 = page.locator('.card[data-format="25"]');
         await card25.locator('.qp').click();
         await card25.locator('.qp').click();
         assert.equal(await card25.locator('.q').textContent(), '3');
+        assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'true', '+/− quantité : jamais d\'ouverture');
         await card25.locator('[data-add]').click();
-        await wait(500);
+        await wait(600);
         assert.equal(await page.locator('#count').textContent(), '3');
         assert.equal(await page.locator('#total').textContent(), '33 €');
-        assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'true', 'le tiroir NE s\'ouvre PAS sur ajout');
-        assert.equal(await page.locator('body').evaluate(el => el.classList.contains('cart-open')), false);
+        assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'false', '1er ajout (vide→rempli) : tiroir OUVERT');
+        assert.equal(await page.evaluate(() => !!document.activeElement.closest('#cart-drawer')), true, 'focus dans le tiroir');
         assert.match(await card25.locator('.confirm').textContent(), /3 × 25 cl ajoutées au panier/);
-        assert.equal(await page.evaluate(() => !!document.activeElement.closest('.card[data-format="25"]')), true, 'le focus reste sur la carte');
-        checks.push('3 × 25 cl ajoutées sans ouverture auto, confirmation aria-live, compteur 3, focus conservé');
+        checks.push('1er ajout (vide→rempli) ouvre le tiroir, focus dedans, confirmation + compteur 3');
 
-        /* ajout successif d'un autre format : le panier reste fermé, total cumulé */
+        /* Échap ferme et rend le focus au bouton d'ajout */
+        await page.keyboard.press('Escape');
+        await wait(600);
+        assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'true');
+        assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('.card[data-format="25"] [data-add]')), true, 'Échap rend le focus au bouton d\'ajout');
+        checks.push('Échap ferme le tiroir et rend le focus au bouton d\'ajout');
+
+        /* Ajout suivant (panier déjà rempli) : PAS de réouverture, confirmation + compteur */
         await page.locator('.card[data-format="50"] [data-add]').click();
         await wait(400);
         assert.equal(await page.locator('#count').textContent(), '4');
         assert.equal(await page.locator('#total').textContent(), '53 €');
-        assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'true');
-        checks.push('ajouts successifs multi-cartes sans ouverture auto, total cumulé 53 €');
+        assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'true', 'ajout suivant : tiroir reste fermé');
+        assert.match(await page.locator('.card[data-format="50"] .confirm').textContent(), /1 × 50 cl ajoutées au panier/);
+        checks.push('ajout suivant sans réouverture, confirmation près du bouton + compteur 4, total 53 €');
 
         /* « Voir le panier » ouvre le tiroir sur demande */
         await page.locator('.see-cart').click();
@@ -537,6 +545,26 @@ async function frameStats(analyzer, buffer) {
         await page.locator('.corners [data-open-cart]').click();
         await wait(500);
         assert.equal(await page.locator('#total').textContent(), '42 €', '2 × 25 cl + 1 × 50 cl après décrément');
+        /* Point 6 : recharger avec panier non vide → l'ajout suivant N'OUVRE pas */
+        await page.goto(`${ORIGIN}/e/boutique/`, { waitUntil: 'networkidle' });
+        assert.equal(await page.locator('#count').textContent(), '3', 'panier non vide au rechargement');
+        await page.locator('.card[data-format="2"] [data-add]').click();
+        await wait(400);
+        assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'true', 'rechargé non vide : ajout suivant sans ouverture');
+        checks.push('rechargement panier non vide : l\'ajout suivant n\'ouvre pas le tiroir');
+        /* Vider le panier → le prochain ajout OUVRE à nouveau */
+        await page.locator('.corners [data-open-cart]').click();
+        await wait(500);
+        for (let i = 0; i < 12; i++) { const dec = page.locator('#lines [data-dec]').first(); if (await dec.count() === 0) break; await dec.click(); await wait(120); }
+        assert.equal(await page.locator('#count').textContent(), '0', 'panier vidé');
+        await page.keyboard.press('Escape');
+        await wait(400);
+        await page.locator('.card[data-format="25"] [data-add]').click();
+        await wait(500);
+        assert.equal(await page.locator('#cart-drawer').getAttribute('aria-hidden'), 'false', 'panier vidé puis ajout : tiroir rouvre');
+        checks.push('panier vidé → le prochain ajout ouvre à nouveau le tiroir');
+        await page.keyboard.press('Escape');
+        await wait(300);
         assert.deepEqual(errors, []);
         checks.push('panier persistant (reload + cross-page), zéro erreur console/HTTP');
       } finally { await context.close(); }

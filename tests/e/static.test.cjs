@@ -242,7 +242,7 @@ test('boutique — 3 cartes ordre croissant 25→50→2 L, prix du site, format+
   assert.equal((html.match(/<div class="card-head">/g) || []).length, 3);
 });
 
-test('boutique — +/− et ajout par carte, confirmation aria-live, « Voir le panier », pas d\'ouverture auto', () => {
+test('boutique — +/− par carte, confirmation aria-live, ouverture au 1er ajout (vide→rempli, point 6)', () => {
   const html = read('boutique/index.html');
   const cards = html.split('<article class="card rv"').slice(1);
   assert.equal(cards.length, 3);
@@ -254,11 +254,17 @@ test('boutique — +/− et ajout par carte, confirmation aria-live, « Voir le 
     assert.match(c, /class="confirm" aria-live="polite"/);
   }
   assert.match(html, /Voir le panier/);
-  /* le handler d'ajout par carte n'ouvre PAS le tiroir et annonce la confirmation */
+  /* point 6 : ouverture uniquement quand le panier passe de vide à rempli */
   const addHandler = html.match(/\$\('\[data-add\]', card\)\.addEventListener\('click', \(\) => \{[\s\S]*?\}\);/);
   assert.ok(addHandler, 'handler d\'ajout par carte absent');
-  assert.doesNotMatch(addHandler[0], /openCart\(\)/);
+  assert.match(addHandler[0], /const wasEmpty = C\.totals\(cart\)\.count === 0/, 'détection panier vide');
+  assert.match(addHandler[0], /if \(wasEmpty\) openCart\(\)/, 'ouverture uniquement au 1er ajout');
   assert.match(addHandler[0], /confirm\.textContent/);
+  /* les +/− de quantité n'ouvrent jamais le tiroir */
+  const qm = html.match(/qm\.addEventListener\('click', \(\) => \{[\s\S]*?\}\);/);
+  const qp = html.match(/qp\.addEventListener\('click', \(\) => \{[\s\S]*?\}\);/);
+  assert.doesNotMatch(qm[0], /openCart/);
+  assert.doesNotMatch(qp[0], /openCart/);
 });
 
 test('boutique — habillage noir (fond --black, textes bone, primaires inversés), structure inchangée', () => {
