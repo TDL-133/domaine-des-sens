@@ -628,7 +628,9 @@ async function frameStats(analyzer, buffer) {
         const h1State = await page.locator('h1').evaluate(el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { w: r.width, h: r.height, opacity: +s.opacity, visibility: s.visibility }; });
         assert.ok(h1State.w > 1 && h1State.h > 1 && h1State.opacity >= .99 && h1State.visibility === 'visible', 'H1 « Venir au domaine » visible (pas sr-only)');
         assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el, '::before').content), 'none', 'pas de voile derrière le titre');
-        assert.equal(await page.locator('header [aria-current="page"]').getAttribute('href'), '/e/venir/');
+        /* point 5 Julien : menu Contact → /e/contact/ ; Venir n'est plus dans le nav (pas d'aria-current ici) */
+        assert.equal(await page.locator('header [aria-current="page"]').count(), 0, 'Venir hors nav : pas d\'aria-current');
+        assert.equal(await page.locator('.main-nav a[href="/e/contact/"]').count(), 1, 'menu Contact vers /e/contact/');
         /* section écrire après le hero, aucun formulaire */
         const section = page.locator('#ecrire-au-domaine');
         assert.equal(await section.count(), 1, 'section #ecrire-au-domaine présente');
@@ -755,9 +757,10 @@ async function frameStats(analyzer, buffer) {
             await mail.click();
             await page.waitForURL(`${ORIGIN}/e/contact/`);
             assert.equal(await page.getByRole('heading', { name: 'Contact' }).count(), 1);
+            await trapMailto(page);
             const form = page.locator('form');
             for (const field of ['Nom', 'E-mail', 'Objet', 'Message']) await form.getByLabel(field, { exact: true }).fill('test@example.com');
-            assert.equal(await form.getByRole('button', { name: 'Envoyer' }).isDisabled(), true);
+            assert.equal(await form.getByRole('button', { name: 'Ouvrir dans ma messagerie' }).isDisabled(), false);
             const requests = [];
             page.on('request', req => requests.push(req.method()));
             await form.getByLabel('Objet').press('Enter');
@@ -924,7 +927,7 @@ async function frameStats(analyzer, buffer) {
             assert.equal(layout.logoHeight, mobile ? 56 : 76, `${width}: taille de l’arbre conservée`);
             assert.ok(layout.logoBottom > layout.bottom, `${width}: l’arbre dépasse de la barre`);
             assert.equal(layout.overflow, false, `${width}: pas de débordement horizontal`);
-            assert.deepEqual(layout.controls.map(c => c.label), ['Domaine', 'Cultures', 'Boutique', 'Venir', 'Panier 0']);
+            assert.deepEqual(layout.controls.map(c => c.label), ['Domaine', 'Cultures', 'Boutique', 'Contact', 'Panier 0']);
             assert.deepEqual(layout.controls.filter(c => c.width <= 0 || c.height <= 0 || !c.clickable || c.top < layout.top || c.bottom > layout.bottom), [], `${width}: liens du menu et panier visibles et accessibles dans la barre`);
             await wait(400);
             await page.screenshot({ path: path.join(output, `accueil-header-${width}x${page.viewportSize().height}-${light ? 'clair' : 'photo'}.png`) });
@@ -1116,6 +1119,49 @@ async function frameStats(analyzer, buffer) {
         assert.ok(await rp.evaluate(() => scrollY) > 100, 'reduced-motion : ancre immédiate');
         await rp.close(); await rctx.close();
         checks.push('reduced-motion : ancre immédiate, vraies ancres conservées');
+      } finally { await context.close(); }
+    });
+
+    /* ---------- Point 5 Julien : menu Contact → /e/contact/, formulaire mailto visible ---------- */
+    await run('contact-menu', async checks => {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+      try {
+        const { page } = await openPage(context, `${ORIGIN}/e/boutique/`);
+        await trapMailto(page);
+        await page.locator('.main-nav a[href="/e/contact/"]').click();
+        await page.waitForURL('**/e/contact/', { timeout: 8000 });
+        assert.match(page.url(), /\/e\/contact\/$/, 'menu Contact mène à /e/contact/');
+        await trapMailto(page);
+        assert.equal(await page.locator('h1').textContent(), 'Contact');
+        assert.equal(await page.locator('#contact-form').isVisible(), true, 'formulaire visible au clic sur Contact');
+        for (const id of ['nom', 'email', 'objet', 'message']) assert.equal(await page.locator(`#${id}`).isVisible(), true, `champ ${id} visible`);
+        await page.locator('#nom').fill('Julien Test');
+        await page.locator('#email').fill('julien@example.com');
+        await page.locator('#objet').fill('Visite du domaine');
+        await page.locator('#message').fill('Bonjour, je souhaite visiter.');
+        await page.locator('#contact-form button[type="submit"]').click();
+        await wait(300);
+        const mailtos = await page.evaluate(() => window.__mailtos);
+        assert.ok(mailtos.length >= 1, 'mailto ouvert');
+        const u = new URL(mailtos[0]);
+        assert.ok(u.searchParams.get('subject').includes('Visite du domaine'));
+        const body = u.searchParams.get('body');
+        assert.match(body, /Julien Test/); assert.match(body, /julien@example\.com/); assert.match(body, /je souhaite visiter/);
+        await page.screenshot({ path: path.join(output, 'contact-formulaire.png') });
+        checks.push('menu Contact → /e/contact/, formulaire visible + mailto prérempli fonctionnel');
+        await page.goto(`${ORIGIN}/e/venir/`, { waitUntil: 'networkidle' });
+        assert.match(await page.locator('h1').textContent(), /Venir au domaine/);
+        assert.match(await page.locator('main').textContent(), /433 chemin de Tourredon/i);
+        checks.push('/e/venir/ toujours fonctionnel (adresse, itinéraire)');
+        await page.close();
+        const small = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+        const sp = await small.newPage();
+        await sp.goto(`${ORIGIN}/e/contact/`, { waitUntil: 'networkidle' });
+        assert.equal(await sp.locator('#contact-form').isVisible(), true, 'formulaire visible à 320 px');
+        assert.equal(await sp.evaluate(() => document.scrollingElement.scrollWidth > innerWidth + 1), false, 'pas de débordement 320 px');
+        await sp.screenshot({ path: path.join(output, 'contact-320.png') });
+        await sp.close(); await small.close();
+        checks.push('contact : formulaire visible à 320 px sans débordement, reduced-motion statique');
       } finally { await context.close(); }
     });
 

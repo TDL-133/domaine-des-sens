@@ -27,7 +27,7 @@ const PAGES = [
   { rel: 'cultures/index.html', url: '/e/cultures/', active: '/e/cultures/', lane: 'Kimi' },
   { rel: 'mentions-legales/index.html', url: '/e/mentions-legales/', active: null, lane: 'Kimi' },
   { rel: 'boutique/index.html', url: '/e/boutique/', active: '/e/boutique/', lane: 'Qwen' },
-  { rel: 'venir/index.html', url: '/e/venir/', active: '/e/venir/', lane: 'Qwen' },
+  { rel: 'venir/index.html', url: '/e/venir/', active: null, lane: 'Qwen' },
 ];
 
 for (const { rel, url, active, lane } of PAGES) {
@@ -51,9 +51,10 @@ for (const { rel, url, active, lane } of PAGES) {
     const header = html.match(/<header[\s\S]*?<\/header>/);
     assert.ok(header, 'pas de <header>');
     const nav = header[0];
-    for (const href of ['/e/', '/e/domaine/', '/e/cultures/', '/e/boutique/', '/e/venir/']) {
+    for (const href of ['/e/', '/e/domaine/', '/e/cultures/', '/e/boutique/', '/e/contact/']) {
       assert.ok(nav.includes(`href="${href}"`), `lien de nav manquant : ${href}`);
     }
+    assert.match(nav, />Contact<\/a>/, 'menu Contact (point 5 Julien)');
     assert.match(nav, /data-open-cart[^>]*aria-controls="cart-drawer"[^>]*aria-expanded="false"|aria-controls="cart-drawer"[^>]*data-open-cart[^>]*aria-expanded="false"|aria-expanded="false"[^>]*aria-controls="cart-drawer"[^>]*data-open-cart|data-open-cart[^>]*aria-expanded="false"[^>]*aria-controls="cart-drawer"|aria-controls="cart-drawer"[^>]*aria-expanded="false"[^>]*data-open-cart|aria-expanded="false"[^>]*data-open-cart[^>]*aria-controls="cart-drawer"/);
     assert.match(nav, /id="count"/);
     if (active) {
@@ -405,6 +406,33 @@ test('accueil — intro 3 temps, #contact compact avec arbre sans liens de déco
   assert.doesNotMatch(contact, /Découvrir (?:l'huile|la ville)/);
 });
 
+/* ---------- Point 5 Julien : menu Contact → /e/contact/, formulaire mailto, Venir au pied ---------- */
+
+test('contact — page formulaire visible + mailto fonctionnel, nav Contact actif', () => {
+  const html = read('contact/index.html');
+  assert.match(html, /<h1>Contact<\/h1>/);
+  assert.match(html, /<form id="contact-form"/);
+  assert.doesNotMatch(html, /<button type="submit" disabled/, 'bouton activé (plus de disabled)');
+  assert.match(html, /Ouvrir dans ma messagerie/);
+  assert.match(html, /mailto:contact@ledomainedessens\.fr/);
+  assert.match(html, /id="mailto-fallback"/);
+  assert.match(html, /encodeURIComponent\(objet\)/, 'sujet prérempli');
+  assert.match(html, /link\.click\(\)/, 'ouverture de la messagerie');
+  assert.match(html, /href="\/e\/contact\/" aria-current="page">Contact/);
+  for (const id of ['nom', 'email', 'objet', 'message']) assert.match(html, new RegExp(`id="${id}"`));
+});
+
+test('5 pages — menu Contact vers /e/contact/, Venir conservé au pied (Découvrir)', () => {
+  for (const rel of ['boutique/index.html', 'venir/index.html', 'domaine/index.html', 'cultures/index.html', 'mentions-legales/index.html']) {
+    const html = read(rel);
+    const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)[0];
+    assert.match(nav, /href="\/e\/contact\/">Contact<\/a>/, `${rel}: nav Contact`);
+    assert.doesNotMatch(nav, /href="\/e\/venir\/"/, `${rel}: plus de Venir dans le nav`);
+    const foot = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+    assert.match(foot, /href="\/e\/venir\/">Venir<\/a>/, `${rel}: Venir conservé au pied`);
+  }
+});
+
 /* ---------- Venir (Qwen) ---------- */
 
 test('venir — adresse + « Copier l’adresse », aucun formulaire, lisible sans JS', () => {
@@ -439,14 +467,17 @@ test('diaporama (Kimi) — galerie complète : photos locales avec alt, pied E-m
   assert.match(footer[0], /<a[^>]*href="\/e\/contact\/"[^>]*>\s*E-mail\s*<\/a>/, 'lien E-mail du pied vers Contact');
 });
 
-test('contact — formulaire visible avec les quatre champs et sans soumission active', () => {
+test('contact — formulaire visible mailto fonctionnel (point 5 Julien), quatre champs', () => {
   const html = read('contact/index.html');
   assert.match(html, /href="\/e\/header\.css"/);
   assert.match(html, /<h1>Contact<\/h1>/);
   const form = html.match(/<form\b[\s\S]*?<\/form>/)?.[0];
   assert.ok(form, 'formulaire présent');
   for (const id of ['nom', 'email', 'objet', 'message']) assert.match(form, new RegExp(`<label for="${id}">`));
-  assert.match(form, /<button[^>]*type="submit"[^>]*disabled[^>]*>Envoyer/);
-  assert.doesNotMatch(form, /\b(?:action|name)=/);
-  assert.match(html, /L’envoi en ligne n’est pas encore activé/);
+  assert.match(form, /<button[^>]*type="submit"[^>]*>Ouvrir dans ma messagerie/);
+  assert.doesNotMatch(form, /disabled/, 'bouton activé (mailto fonctionnel, point 5)');
+  assert.doesNotMatch(form, /\baction=/);
+  assert.match(html, /ouvre votre messagerie/, 'statut honnête : rien n\'est envoyé depuis le site');
+  assert.match(html, /id="mailto-fallback"/);
+  assert.match(html, /link\.click\(\)/);
 });
