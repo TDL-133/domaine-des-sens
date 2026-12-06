@@ -226,6 +226,18 @@ test('diaporama — balayage latéral sans bloquer le zoom ni le lien photo nati
   assert.match(html, /<a class="shot-link" href="\/e\/img\//);
 });
 
+test('diaporama — desktop clic moitiés (point 8), flèches masquées desktop, clavier + boucle conservés', () => {
+  const html = read('diaporama/index.html');
+  assert.match(html, /\.viewer:not\(\.is-tactile\) \.v-nav\{display:none\}/, 'flèches masquées en desktop');
+  assert.match(html, /\.viewer:not\(\.is-tactile\) \.v-stage\{cursor:pointer\}/);
+  assert.match(html, /vStage\.addEventListener\('click'/, 'clic sur la photo');
+  assert.match(html, /w-resize' : 'e-resize'/, 'curseur zones gauche/droite');
+  assert.match(html, /if \(!track\.hidden\) return;/, 'mobile : pas de clic-zones (swipe maître)');
+  assert.match(html, /e\.key === 'ArrowRight'/, 'clavier → conservé');
+  assert.match(html, /e\.key === 'ArrowLeft'/, 'clavier ← conservé');
+  assert.match(html, /const n = \(i \+ links\.length\) % links\.length/, 'boucle');
+});
+
 /* ---------- Boutique (Qwen) — P0/P1 : cartes par format, commande e-mail ---------- */
 
 test('boutique — 3 cartes ordre croissant 25→50→2 L, prix du site, format+prix une ligne', () => {

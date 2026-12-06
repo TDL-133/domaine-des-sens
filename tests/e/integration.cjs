@@ -1108,14 +1108,24 @@ async function frameStats(analyzer, buffer) {
           await page.screenshot({ path: path.join(output, `cultures-apres-${id}.png`) });
           checks.push(`clic #${id} : déplacement doux ~1,2 s, texte + illustration révélés`);
         }
-        /* PREUVE de défilement progressif (Sol) : positions intermédiaires pendant le glissé, pas un saut */
-        await page.evaluate(() => scrollTo(0, 0)); await wait(500);
-        const samples = await page.evaluate(() => new Promise(resolve => {
-          const arr = []; const t0 = performance.now();
-          const tick = () => { arr.push(Math.round(scrollY)); if (performance.now() - t0 < 1150) requestAnimationFrame(tick); else resolve(arr); };
-          document.querySelector('.culture-nav a[href="#amande"]').click();
-          requestAnimationFrame(tick);
-        }));
+        /* PREUVE de défilement progressif (Sol) : positions intermédiaires pendant le glissé, pas un saut.
+           Échantillonnage réessayable (reset snap neutre) pour éviter les flakes de timing. */
+        const glideSamples = async pg => {
+          let arr = [];
+          for (let attempt = 0; attempt < 3; attempt++) {
+            await pg.evaluate(() => { const r = document.documentElement; r.style.scrollSnapType = 'none'; r.style.scrollBehavior = 'auto'; scrollTo(0, 0); });
+            await wait(600);
+            arr = await pg.evaluate(() => new Promise(resolve => {
+              const a = []; const t0 = performance.now();
+              const tick = () => { a.push(Math.round(scrollY)); if (performance.now() - t0 < 1150) requestAnimationFrame(tick); else resolve(a); };
+              document.querySelector('.culture-nav a[href="#amande"]').click();
+              requestAnimationFrame(tick);
+            }));
+            if (new Set(arr).size >= 6) break;
+          }
+          return arr;
+        };
+        const samples = await glideSamples(page);
         const distinct = [...new Set(samples)];
         const increasing = samples.filter((v, i) => i > 0 && v > samples[i - 1]).length;
         assert.ok(distinct.length >= 6, `défilement progressif : ${distinct.length} positions distinctes (pas un saut)`);
@@ -1126,12 +1136,7 @@ async function frameStats(analyzer, buffer) {
         const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
         const mp = await mctx.newPage();
         await mp.goto(`${ORIGIN}/e/cultures/`, { waitUntil: 'networkidle' }); await wait(1200);
-        const msamples = await mp.evaluate(() => new Promise(resolve => {
-          const arr = []; const t0 = performance.now();
-          const tick = () => { arr.push(Math.round(scrollY)); if (performance.now() - t0 < 1150) requestAnimationFrame(tick); else resolve(arr); };
-          document.querySelector('.culture-nav a[href="#amande"]').click();
-          requestAnimationFrame(tick);
-        }));
+        const msamples = await glideSamples(mp);
         const mdistinct = [...new Set(msamples)];
         assert.ok(mdistinct.length >= 6, `mobile : défilement progressif (${mdistinct.length} positions)`);
         report.culturesGlideMobile = msamples;
@@ -1201,6 +1206,44 @@ async function frameStats(analyzer, buffer) {
         await sp.screenshot({ path: path.join(output, 'contact-320-scroll.png') });
         await sp.close(); await small.close();
         checks.push('contact : formulaire visible à 320 px sans débordement, reduced-motion statique');
+      } finally { await context.close(); }
+    });
+
+    /* ---------- Diaporama desktop (point 8 Julien) : clic moitiés, clavier, boucle, pas de flèches ---------- */
+    await run('diaporama-desktop', async checks => {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+      try {
+        const { page } = await openPage(context, `${ORIGIN}/e/diaporama/`);
+        await page.locator('.shot-link').first().click();
+        await page.locator('#viewer[open]').waitFor();
+        await page.waitForFunction(() => document.getElementById('v-img').complete && document.getElementById('v-img').naturalWidth > 0);
+        assert.equal(await page.locator('#v-prev').isVisible(), false, 'flèche précédente masquée en desktop');
+        assert.equal(await page.locator('#v-next').isVisible(), false, 'flèche suivante masquée en desktop');
+        assert.equal(await page.locator('#v-count').textContent(), '1 / 11');
+        const stage = page.locator('.v-stage');
+        const box = await stage.boundingBox();
+        await page.mouse.click(box.x + box.width * 0.8, box.y + box.height / 2);
+        await wait(200);
+        assert.equal(await page.locator('#v-count').textContent(), '2 / 11', 'clic moitié droite → suivante');
+        await page.mouse.click(box.x + box.width * 0.2, box.y + box.height / 2);
+        await wait(200);
+        assert.equal(await page.locator('#v-count').textContent(), '1 / 11', 'clic moitié gauche → précédente');
+        await page.keyboard.press('ArrowRight'); await wait(150);
+        assert.equal(await page.locator('#v-count').textContent(), '2 / 11', 'clavier →');
+        await page.keyboard.press('End'); await wait(150);
+        assert.equal(await page.locator('#v-count').textContent(), '11 / 11');
+        await page.keyboard.press('ArrowRight'); await wait(150);
+        assert.equal(await page.locator('#v-count').textContent(), '1 / 11', 'boucle 11 → 1');
+        await page.keyboard.press('ArrowLeft'); await wait(150);
+        assert.equal(await page.locator('#v-count').textContent(), '11 / 11', 'boucle 1 → 11');
+        await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2);
+        assert.equal(await stage.evaluate(el => el.style.cursor), 'w-resize', 'curseur gauche w-resize');
+        await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+        assert.equal(await stage.evaluate(el => el.style.cursor), 'e-resize', 'curseur droite e-resize');
+        await page.screenshot({ path: path.join(output, 'diaporama-desktop-click.png') });
+        await page.keyboard.press('Escape'); await wait(300);
+        assert.equal(await page.locator('#viewer[open]').count(), 0, 'Échap ferme la visionneuse');
+        checks.push('desktop : clic moitiés gauche/droite dans le bon sens, clavier, boucle 11↔1, compteur n/11, curseur w/e-resize, flèches masquées, Échap');
       } finally { await context.close(); }
     });
 

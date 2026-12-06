@@ -160,6 +160,9 @@ body:has(.viewer.is-tactile[open]){overflow:hidden}
 .v-caption{padding:14px 16px 0;text-align:center;font-size:14px;color:var(--d2);max-width:64ch}
 .v-caption b{display:block;font:500 24px/1.2 var(--serif);color:var(--bone);margin-bottom:4px}
 .v-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px))}
+/* Point 8 Julien : desktop = clic sur les moitiés de la photo (gauche préc. / droite suiv.), pas de flèches visibles ; mobile inchangé (swipe + boutons) */
+.viewer:not(.is-tactile) .v-nav{display:none}
+.viewer:not(.is-tactile) .v-stage{cursor:pointer}
 @media (max-width:600px){.drawer{left:0;width:auto}.lines,.dfoot{padding-left:20px;padding-right:20px}.line{gap:10px}
   .grid{grid-template-columns:repeat(2,1fr);gap:24px 8px}.shot figcaption{font-size:17px}.gallery{padding:64px 24px 48px}.prolongements{padding:56px 24px 72px}
   .v-bar{padding:8px 12px}.v-nav{padding:8px 12px calc(8px + env(safe-area-inset-bottom, 0px))}.v-stage img{max-height:calc(100svh - 200px)}.v-caption b{font-size:20px}}
@@ -508,6 +511,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
   $('#v-prev').addEventListener('click', () => show(index - 1));
   $('#v-next').addEventListener('click', () => show(index + 1));
+  /* Point 8 : desktop — clic sur la moitié gauche = précédente, droite = suivante ; curseur w/e-resize.
+     Mobile (track visible) : on ne fait rien, le swipe et les boutons restent maîtres. Changement direct, sans animation. */
+  const vStage = $('.v-stage');
+  vStage.addEventListener('click', e => {
+    if (!track.hidden) return;
+    const r = vStage.getBoundingClientRect();
+    show(index + ((e.clientX - r.left) < r.width / 2 ? -1 : 1));
+  });
+  vStage.addEventListener('mousemove', e => {
+    if (!track.hidden) { vStage.style.cursor = ''; return; }
+    const r = vStage.getBoundingClientRect();
+    vStage.style.cursor = (e.clientX - r.left) < r.width / 2 ? 'w-resize' : 'e-resize';
+  });
   $('#v-close').addEventListener('click', () => viewer.close());
   viewer.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
