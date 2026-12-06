@@ -335,26 +335,38 @@ document.addEventListener('DOMContentLoaded', () => {
      illustration + texte explicatif révélés à l'arrivée. Vraies ancres conservées (href=#olive) :
      accès direct par URL et sans JS natifs ; reduced-motion = immédiat. */
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const origSnap = root.style.scrollSnapType, origBeh = root.style.scrollBehavior;
+  const restore = () => { root.style.scrollSnapType = origSnap; root.style.scrollBehavior = origBeh; };
+  let activeTween = null;
   $$('.culture-nav a[href^="#"]').forEach(a => {
     a.addEventListener('click', e => {
       const target = document.querySelector(a.getAttribute('href'));
       if (!target) return;
+      e.preventDefault();
       target.querySelectorAll('.rv,.rv-img').forEach(el => el.classList.add('in'));
       target.classList.add('is-arriving');
-      /* Snap natif mandatory (mobile) ou reduced-motion : on laisse l'ancre native gérer
-         (saut + snap + observateur d'arrivée), sans GSAP qui entrerait en conflit avec le snap. */
-      const mandatory = /mandatory/.test(getComputedStyle(document.documentElement).scrollSnapType);
-      if (mandatory || reduceMotion || !window.gsap) return;
-      /* Desktop (snap proximity) : déplacement doux et visible ~1,2 s (point 4 Julien). */
-      e.preventDefault();
       const y = Math.max(0, target.getBoundingClientRect().top + scrollY - hd.getBoundingClientRect().height);
       history.replaceState(null, '', a.getAttribute('href'));
-      const root = document.documentElement;
-      const snap = root.style.scrollSnapType, beh = root.style.scrollBehavior;
+      if (activeTween) { activeTween.kill(); activeTween = null; }
+      /* Neutralise snap mandatory + scroll natif pendant le trajet (sinon saut instantané). */
       root.style.scrollSnapType = 'none'; root.style.scrollBehavior = 'auto';
+      if (reduceMotion || !window.gsap) {
+        scrollTo({ top: y, behavior: 'auto' });
+        requestAnimationFrame(restore);
+        return;
+      }
       const proxy = { y: scrollY };
-      gsap.to(proxy, { y, duration: 1.2, ease: 'power2.inOut', onUpdate: () => scrollTo(0, proxy.y),
-        onComplete: () => { root.style.scrollSnapType = snap; root.style.scrollBehavior = beh; } });
+      let lastY = scrollY;
+      const tween = gsap.to(proxy, { y, duration: 1.2, ease: 'power2.inOut',
+        onUpdate: () => {
+          /* céder la main si un scroll externe (scrollIntoView) prend le relais */
+          if (Math.abs(scrollY - lastY) > 60) { tween.kill(); activeTween = null; restore(); return; }
+          scrollTo({ top: proxy.y, behavior: 'auto' });
+          lastY = proxy.y;
+        },
+        onComplete: () => { activeTween = null; restore(); } });
+      activeTween = tween;
     });
   });
   /* Tactile : une seule arrivée par culture, sans lire ni bloquer les gestes de défilement. */

@@ -1077,6 +1077,35 @@ async function frameStats(analyzer, buffer) {
           await page.screenshot({ path: path.join(output, `cultures-apres-${id}.png`) });
           checks.push(`clic #${id} : déplacement doux ~1,2 s, texte + illustration révélés`);
         }
+        /* PREUVE de défilement progressif (Sol) : positions intermédiaires pendant le glissé, pas un saut */
+        await page.evaluate(() => scrollTo(0, 0)); await wait(500);
+        const samples = await page.evaluate(() => new Promise(resolve => {
+          const arr = []; const t0 = performance.now();
+          const tick = () => { arr.push(Math.round(scrollY)); if (performance.now() - t0 < 1150) requestAnimationFrame(tick); else resolve(arr); };
+          document.querySelector('.culture-nav a[href="#amande"]').click();
+          requestAnimationFrame(tick);
+        }));
+        const distinct = [...new Set(samples)];
+        const increasing = samples.filter((v, i) => i > 0 && v > samples[i - 1]).length;
+        assert.ok(distinct.length >= 6, `défilement progressif : ${distinct.length} positions distinctes (pas un saut)`);
+        assert.ok(increasing >= 6, 'positions croissantes progressives pendant ~1,2 s');
+        assert.ok(samples.at(-1) > 1000, 'le glissé atteint la section amande');
+        report.culturesGlideSamples = samples;
+        checks.push(`PREUVE glissé progressif desktop : ${distinct.length} positions intermédiaires (0 → ${samples.at(-1)} px), pas un saut`);
+        const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+        const mp = await mctx.newPage();
+        await mp.goto(`${ORIGIN}/e/cultures/`, { waitUntil: 'networkidle' }); await wait(1200);
+        const msamples = await mp.evaluate(() => new Promise(resolve => {
+          const arr = []; const t0 = performance.now();
+          const tick = () => { arr.push(Math.round(scrollY)); if (performance.now() - t0 < 1150) requestAnimationFrame(tick); else resolve(arr); };
+          document.querySelector('.culture-nav a[href="#amande"]').click();
+          requestAnimationFrame(tick);
+        }));
+        const mdistinct = [...new Set(msamples)];
+        assert.ok(mdistinct.length >= 6, `mobile : défilement progressif (${mdistinct.length} positions)`);
+        report.culturesGlideMobile = msamples;
+        await mp.close(); await mctx.close();
+        checks.push(`PREUVE mobile : glissé progressif (${mdistinct.length} positions intermédiaires)`);
         await page.close();
         /* reduced-motion : saut immédiat */
         const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
